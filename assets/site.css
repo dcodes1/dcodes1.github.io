@@ -1307,6 +1307,11 @@ footer .hi { color: var(--green); }
 .tr-chip em { flex-basis: 100%; font-style: normal; font-size: 0.75rem; color: var(--text-faint); }
 .tr-linkbtn { padding: 0; border: 0; background: none; font: inherit; color: var(--cyan); text-decoration: underline; cursor: pointer; }
 .tr-spinner-dim { width: 12px; height: 12px; margin-right: 0.4rem; vertical-align: -1px; border-color: var(--border); border-top-color: var(--cyan); }
+/* The lesson page lives in its own document (translator/learn/), so its styles cannot touch the portfolio's. */
+.learn-frame {
+  display: block; width: 100%; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: #f4f1ea; height: calc(100vh - 9.5rem); height: calc(100dvh - 9.5rem); min-height: 520px;
+}
 .tr-noscript { padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text-dim); }
 @media (max-width: 640px) {
   .tr-script { margin-left: 0; }

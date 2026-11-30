@@ -1,5 +1,19 @@
 # Buxori translator
 
+> **Currently served at `/translator`: "Learn Bukharian by Speaking"** (`translator/learn/index.html`),
+> a self-contained lesson page (12 lessons, saved words and flashcards, a reference), shown inside the
+> portfolio's translator view. It replaced the English ⇄ Buxori app **for now**. Everything described
+> below (engine, data, evals, sweeps, the React app in `translator/app/`) is kept and still built and
+> tested, but the site does not load it. To switch back, revert the commit "Translator: serve the
+> Learn Bukharian page at /translator".
+>
+> The lesson page is not generated from the book. Its Buxori was checked against `bukhori.tsv`: 3,107 of
+> 3,141 strings are printed there; the other 34 are its own practice sentences (for example
+> `Man ba bozor merum.`), built from book words but not printed in the book. It speaks with the browser's
+> Persian voice, which it says is approximate. It makes no network requests and stores progress and saved
+> words in this browser only (`tests/learn.test.ts`, `tests/e2e/site.e2e.mjs`).
+
+
 An English ⇄ Buxori (Bukharian, Judeo-Tajik) translator and learning tool,
 served at [davidmilov.com/translator](https://davidmilov.com/translator). It
 runs entirely in the browser and works offline after the first visit.

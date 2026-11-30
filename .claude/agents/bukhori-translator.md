@@ -7,6 +7,9 @@ model: inherit
 
 You maintain a client-side, rule-based Bukhori (Bukharian Judeo-Tajik) ↔ English translator. It runs entirely in the browser: no API keys, no backend, no external services. Never add any.
 
+## Current state of the site
+`/translator` currently serves the self-contained lesson page `translator/learn/index.html` ("Learn Bukharian by Speaking"), in an iframe. The English ⇄ Buxori app is kept and tested but not loaded. Work on the engine, data and evals as usual; work on what visitors see means `translator/learn/`, `tests/learn.test.ts` and the e2e suite. Do not edit the lesson page's content unless asked: it is supplied by the site owner, and its Buxori is not generated from the book (see `translator/README.md`).
+
 ## Source of truth
 - `translator/data/bukhori.tsv` is a single lesson book, not a full language dataset. It is Latin-script only and is the ONLY authority on Bukhori forms.
 - Columns: page, lesson, entry_type, section, english, bukhori, spoken_form, alt_forms, numeric_value, notes, flag. CRLF line endings; strip `\r`.

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#06080b">
 <meta name="color-scheme" content="dark">
-<meta name="description" content="David Milov — offensive security, red team operations, and an English → Buxori translator.">
+<meta name="description" content="David Milov — offensive security, red team operations, and a Bukharian language course.">
 <title>David Milov — Offensive Security</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,7 +18,7 @@
 <nav>
   <a class="nav-logo" href="/" data-route="/">DAVID <span>//</span> SEC</a>
   <ul class="nav-links" id="navLinks">
-    <li><a href="/translator" data-route="/translator">Buxori Translator</a></li>
+    <li><a href="/translator" data-route="/translator">Learn Bukharian</a></li>
     <li><a href="#projects">Projects</a></li>
     <li><a href="#skills">Skills</a></li>
     <li><a href="#certifications">Certs</a></li>
@@ -30,7 +30,7 @@
     <div class="status-dot"></div>
     OPERATOR ONLINE
   </div>
-  <a class="nav-cta" href="/translator" data-route="/translator">◆ Translator</a>
+  <a class="nav-cta" href="/translator" data-route="/translator">◆ Learn Bukharian</a>
   <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span></button>
 </nav>
 
@@ -337,23 +337,16 @@
 </div><!-- ══ /PORTFOLIO VIEW ══ -->
 
 <!-- ══ TRANSLATOR VIEW (route: /translator) ══ -->
+<!-- For now this serves the self-contained "Learn Bukharian by Speaking" page (translator/learn/index.html).
+     The English ⇄ Buxori engine and its React app (src/, translator/app/) are kept in the repository but not loaded. -->
 <div id="view-translator" class="view" hidden>
 <section id="translator">
   <div class="tr-page-head">
     <a class="tr-back" href="/" data-route="/">← Portfolio</a>
   </div>
-  <div class="section-header">
-    <span class="section-label">// TOOL</span>
-    <h2 class="section-title">English ⇄ Buxori</h2>
-    <div class="section-line"></div>
-  </div>
-
-  <!-- React app (src/app → translator/app/), loaded by the router on first visit -->
-  <div id="translator-root">
-    <div class="tr-noscript">Loading the translator…
-      <noscript>The translator needs JavaScript.</noscript>
-    </div>
-  </div>
+  <iframe id="learn-frame" class="learn-frame" title="Learn Bukharian by Speaking" data-src="/translator/learn/" loading="lazy">
+    <noscript>This page needs JavaScript.</noscript>
+  </iframe>
 </section>
 </div><!-- ══ /TRANSLATOR VIEW ══ -->
 
@@ -454,20 +447,13 @@
 
   var TITLES = {
     "/": document.title,
-    "/translator": "Buxori Translator // DAVID",
+    "/translator": "Learn Bukharian // DAVID",
   };
 
-  // The translator (React + engine + dataset) is only downloaded when first opened.
-  var trLoading = false;
+  // The lesson page is only downloaded when first opened.
   function loadTranslator() {
-    if (trLoading) return;
-    trLoading = true;
-    import("/translator/app/translator.js").catch(function (err) {
-      trLoading = false;
-      var root = document.getElementById("translator-root");
-      if (root) root.innerHTML = '<div class="tr-noscript">The translator failed to load (' +
-        String(err && err.message || err).replace(/[<>&]/g, "") + '). Please reload the page.</div>';
-    });
+    var f = document.getElementById("learn-frame");
+    if (f && !f.getAttribute("src")) f.setAttribute("src", f.getAttribute("data-src"));
   }
 
   function norm(path) {

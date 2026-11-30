@@ -1,10 +1,10 @@
 /*
  * End-to-end check of the real site in a browser, served the way GitHub Pages
- * serves it (unknown paths → 404.html). Covers the portfolio, routing, the
- * translator UI (both directions), lazy loading, the AI fallback (mocked), mobile
- * layout and JS errors.
+ * serves it (unknown paths → 404.html). Covers the portfolio, routing, the lesson
+ * page served at /translator ("Learn Bukharian by Speaking"), lazy loading, mobile
+ * layout, offline use and JS errors.
  *
- *   npm run e2e        (needs a built translator/app: npm run build)
+ *   npm run e2e
  */
 import { createServer } from 'node:http';
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
@@ -13,25 +13,12 @@ import { chromium } from 'playwright';
 
 const ROOT = resolve(import.meta.dirname, '../..');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.pdf': 'application/pdf', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
-let aiEndpoint = '';          // injected into index.html for the AI-fallback test
-let aiCalls = 0;
 let lockOnline = true;        // mock of contact/worker.ts; accepts only the FAKE answer [4]
 let lockEndpoint = '';        // injected as data-endpoint (server mode); empty = the page's own local lock
 const FAKE_EMAIL = 'someone@example.com';
 
 const server = createServer((req, res) => {
   let p = decodeURIComponent((req.url ?? '/').split('?')[0].split('#')[0]);
-  if (p === '/__ai') {      // mock AI worker
-    aiCalls++;
-    let body = '';
-    req.on('data', (c) => (body += c));
-    req.on('end', () => {
-      const { text, examples } = JSON.parse(body);
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ translation: `AI(${text})`, explanation: `grounded on ${examples.length} examples` }));
-    });
-    return;
-  }
   if (p === '/api/reveal' && req.method === 'POST' && lockOnline) {
     let body = '';
     req.on('data', (c) => (body += c));
@@ -46,9 +33,8 @@ const server = createServer((req, res) => {
   const fp = join(ROOT, p);
   if (fp.startsWith(ROOT) && existsSync(fp) && statSync(fp).isFile()) {
     res.writeHead(200, { 'Content-Type': MIME[extname(fp)] ?? 'application/octet-stream' });
-    if (p === '/index.html' && (aiEndpoint || lockEndpoint)) {
+    if (p === '/index.html' && lockEndpoint) {
       let h = readFileSync(fp, 'utf8');
-      if (aiEndpoint) h = h.replace('<div id="translator-root">', `<div id="translator-root" data-ai-endpoint="${aiEndpoint}">`);
       if (lockEndpoint) h = h.replace('id="emailGate"', `id="emailGate" data-endpoint="${lockEndpoint}"`);
       return res.end(h);
     }
@@ -63,7 +49,7 @@ const ok = (name, cond, extra) => { if (cond) pass++; else { fail++; console.log
 
 await new Promise((r) => server.listen(0, r));
 const BASE = `http://localhost:${server.address().port}`;
-const browser = await chromium.launch();
+const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});      // CI uses Playwright's own browser; CHROMIUM_PATH points at another build
 const errors = [];
 const watch = (page) => page.on('pageerror', (e) => errors.push(e.message));
 
@@ -76,21 +62,6 @@ async function state(page) {
     title: document.title,
   }));
 }
-const ready = (page) => page.waitForFunction(() => /^Ready/.test(document.getElementById('trStatus')?.textContent ?? ''), null, { timeout: 15000 });
-async function translate(page, text) {
-  await page.fill('#trInput', text);
-  await page.click('#trGo');
-  await page.waitForFunction(() => /^Ready/.test(document.getElementById('trStatus').textContent) && !document.querySelector('#trOutput.tr-empty'), null, { timeout: 10000 }).catch(() => {});
-  return {
-    out: (await page.textContent('#trOutput')).trim(),
-    note: (await page.textContent('#trNote').catch(() => '')) ?? '',
-    explain: (await page.$eval('.tr-explain', (e) => e.textContent).catch(() => '')) ?? '',
-    words: await page.$$eval('#trBreakdown .tr-word', (els) => els.map((e) => e.textContent)).catch(() => []),
-    badge: (await page.$$eval('.tr-pane-foot .tr-badge', (els) => els.map((e) => e.textContent).join(' | ')).catch(() => '')) ?? '',
-    low: await page.$('#trLow') !== null,
-  };
-}
-
 try {
   // ── 1. Portfolio does not download the translator ───────────────────────
   const page = await browser.newPage();
@@ -151,86 +122,78 @@ try {
   await off.close();
   lockOnline = true; lockEndpoint = '';
 
-  ok('portfolio does not load the translator bundle', !requested.some((u) => u.includes('/translator/app/')), requested.filter((u) => u.includes('translator')));
-  ok('legacy engine.js no longer loaded', !requested.some((u) => u.endsWith('/translator/engine.js')));
+  ok('portfolio does not load the lesson page or the old translator app', !requested.some((u) => u.includes('/translator/')), requested.filter((u) => u.includes('translator')));
 
   // ── 2. Routing ───────────────────────────────────────────────────────────
   await page.click('.nav-links a[data-route="/translator"]');
   s = await state(page);
   ok('nav → /translator', s.path === '/translator' && !s.transHidden && s.portHidden, s);
   ok('nav tab active', s.activeTab, s);
-  ok('title', /Buxori/.test(s.title), s);
-  await ready(page);
-  ok('bundle + dataset loaded on first visit', requested.some((u) => /translator\/app\/translator\.js/.test(u)) && requested.some((u) => /buxori-index-.*\.json/.test(u)));
+  ok('title', /Learn Bukharian/.test(s.title), s);
+  const learnFrame = page.frameLocator('#learn-frame');
+  await learnFrame.locator('h1').waitFor({ timeout: 10000 });
+  ok('lesson page loaded on first visit', requested.some((u) => u.endsWith('/translator/learn/')), requested.filter((u) => u.includes('translator')));
+  ok('the old translator app is not loaded', !requested.some((u) => u.includes('/translator/app/')), requested.filter((u) => u.includes('/translator/app/')));
 
-  // ── 3. English → Buxori ──────────────────────────────────────────────────
-  let r = await translate(page, 'Good morning');
-  ok('exact: Good morning → Safro tüvo!', r.out === 'Safro tüvo!', r);
-  ok('exact: verified badge', /verified/.test(r.badge), r.badge);
-  r = await translate(page, 'water');
-  ok('exact: water → Maim', r.out === 'Maim', r);
-  r = await translate(page, 'I live in Israel now');
-  ok('grammar: verb-final, conjugated', /Man aknun ba Isroel zindagi mekunam/.test(r.out), r.out);
-  ok('low confidence: shown as a draft, not a translation', r.low && /Low confidence: a draft, not a translation/.test(r.out) && /low confidence · 0\.\d\d/.test(r.badge), { out: r.out, badge: r.badge });
-  ok('low confidence: reasons given', /content words/.test(r.note) && /more than one word for/.test(r.note), r.note);
-  ok('low confidence: nothing to copy', await page.isDisabled('.tr-pane:nth-child(2) .tr-iconbtn'));
-  ok('grammar: badge "built from rules"', /built from rules/.test(r.badge), r.badge);
-  ok('breakdown: one card per Buxori word, compound verb kept together', r.words.length === 5 && /zindagi mekunam/.test(r.words[4]) && /to live/.test(r.words[4]), r.words);
-  await page.click('#trBreakdown .tr-word >> nth=4');
-  let detail = await page.textContent('#trWordDetail');
-  ok('breakdown: tapping a word shows root, tense and person', /Zindagi kardan/.test(detail) && /present/.test(detail) && /person/.test(detail) && /TSV \d+/.test(detail), detail.slice(0, 200));
-  ok('breakdown: alternatives for an ambiguous word', /Other words the source gives for the same English/.test(detail) && /Zindagoni kardan/.test(detail), detail.slice(0, 400));
-  ok('grammar: rules listed with source rows', /Rules used, with source rows/.test(r.explain) && /zindagi/.test(r.explain) && /TSV \d+/.test(r.explain), r.explain.slice(0, 160));
-  r = await translate(page, 'I go');
-  ok('verified: shown as the translation', !r.low && /^man merum$/i.test(r.out) && /verified/.test(r.badge), r);
-  r = await translate(page, 'We bought');
-  ok('rule-built, high confidence: badge with score', !r.low && r.out === 'Mo xaridem' && /built from rules/.test(r.badge) && /high confidence · 0\.9\d/.test(r.badge), r);
-  r = await translate(page, 'Where are you from?');
-  ok('question: formal + informal shown', /informal/.test(r.out) && /formal/.test(r.out), r.out);
-  ok('question: no English "are" leak', !/\bare\b/i.test(r.out), r.out);
-  r = await translate(page, 'He has six zorbles');
-  ok('unknown word not shown in output', !/zorbles/i.test(r.out), r.out);
-  ok('unknown word reported', /zorbles/.test(r.note), r.note);
-  r = await translate(page, 'xyzzy plorp');
-  ok('nonsense: no translation', /no reliable translation/.test(r.out), r.out);
-  r = await translate(page, 'my mom');
-  ok('Regular register: my mom → Onim', r.out === 'Onim', r.out);
-  ok('Literal form offered as alternative', /Onayam/.test(r.note), r.note);
-  r = await translate(page, 'why?');
-  ok('why → Chuva? (legacy charo fixed)', r.out === 'Chuva?', r.out);
-
-  // Cyrillic toggle
-  await page.click('.tr-script button:nth-child(2)');
-  r = await translate(page, 'water');
-  ok('Cyrillic toggle: Maim → Маим', r.out === 'Маим', r.out);
-  await page.click('.tr-script button:nth-child(1)');
-
-  // ── 4. Buxori → English ──────────────────────────────────────────────────
-  await page.click('.tr-tabs > button:nth-child(2)');
-  r = await translate(page, 'Худо');
-  ok('reverse: Cyrillic Худо → G-d', /G-d/.test(r.out), r.out);
-  r = await translate(page, 'meravam');
-  ok('reverse: conjugated verb → English with person and tense', /^I go\.?$/.test(r.out) && /go/.test(r.words[0]), r);
-  await page.click('#trBreakdown .tr-word >> nth=0');
-  detail = await page.textContent('#trWordDetail');
-  ok('reverse: verb analysed → Raftan, Literal register labelled', /Raftan/.test(detail) && /Literal/.test(detail), detail.slice(0, 200));
-  ok('reverse: Literal meravam → everyday form merum shown', /Everyday \(Regular\) form: merum/.test(detail), detail.slice(0, 300));
-  r = await translate(page, 'kitob');
-  ok('reverse: unknown spelling is not translated; similar entries offered', /not found/.test(r.out) && /Similar spellings in the source/.test(r.note) && /Kitov/.test(r.note), { out: r.out, note: r.note });
-  r = await translate(page, 'Man kitov doram');
-  ok('reverse sentence: SOV → SVO, verb conjugated, article added', r.out === 'I have a book.' && /built from the gloss/.test(r.badge), r);
-  ok('reverse sentence: word-by-word shown underneath', r.words.length === 3 && /book/.test(r.words[1]) && /have/.test(r.words[2]), r.words);
-  r = await translate(page, 'Tu kujo zindagi mekuni?');
-  ok('reverse question: wh-word first, do-support', r.out === 'Where do you live?', r.out);
-  r = await translate(page, 'Ман китов дорам');
-  ok('reverse sentence: Cyrillic input', r.out === 'I have a book.' && /Read from cyrillic script/.test(r.note), r);
-  r = await translate(page, 'Safro tüvo!');
-  ok('reverse: printed phrase wins over word-by-word', r.out === 'Good morning!' && /verified/.test(r.badge), r);
-  r = await translate(page, 'Man zorble merum');
-  ok('reverse: unknown word → no sentence, word kept and marked', /no reliable translation/.test(r.out) && /zorble/.test(r.note) && r.words.some((w) => /zorble.*not in the source/.test(w)), r);
-  r = await translate(page, 'Man in kinoya zehn memondam, ki padaram xarid');
-  ok('reverse: low-confidence result shown as a draft', r.low || /no reliable translation/.test(r.out), r.out);
-  await page.click('.tr-tabs > button:nth-child(1)');
+  // ── 3. Learn Bukharian by Speaking (the page served at /translator) ─────
+  const learnHtml = readFileSync(join(ROOT, 'translator/learn/index.html'), 'utf8');
+  const DATA = JSON.parse(learnHtml.match(/const PATH = (.*);\n/)[1]);
+  const lf = page.frames().find((f) => f.url().endsWith('/translator/learn/'));
+  const lsGet = (k) => lf.evaluate((key) => localStorage.getItem(key), k);
+  ok('learn: shown inside the portfolio view', await page.isVisible('#learn-frame') && /Learn Bukharian by Speaking/.test(await learnFrame.locator('h1').textContent()));
+  ok('learn: lists every lesson', (await learnFrame.locator('.lesson-row').count()) === DATA.lessons.length && DATA.lessons.length === 12, await learnFrame.locator('.lesson-row').count());
+  ok('learn: lessons grouped by level', (await learnFrame.locator('.lvl-head').count()) >= 2);
+  // first lesson, start to finish
+  const first = DATA.lessons[0];
+  await learnFrame.locator('.lesson-row').first().click();
+  ok('learn: lesson opens at step 1', (await learnFrame.locator('.player-top').textContent()).includes(`1/${first.steps.length}`) && /Sholüm/.test(await learnFrame.locator('.sentence').textContent()));
+  for (let i = 0; i < first.steps.length; i++) {
+    const kind = first.steps[i].t;
+    if (kind === 'check') {
+      await learnFrame.locator('.check-input').fill('x');
+      await learnFrame.locator('.reveal').waitFor({ state: 'hidden' });
+      await learnFrame.getByText('Show answer').click();
+      const answer = (await learnFrame.locator('.reveal').textContent()).replace(/[\s.?!]/g, '');
+      ok(`learn: check step reveals the answer (${first.steps[i].bu})`, answer === first.steps[i].tokens.map((t) => t[0]).join('').replace(/[\s.?!]/g, ''), answer);
+    }
+    await learnFrame.locator('.pn-next').click();
+  }
+  await learnFrame.locator('.done-screen').waitFor();
+  ok('learn: finishing a lesson shows the done screen', /done!/.test(await learnFrame.locator('.done-screen h2').textContent()));
+  ok('learn: progress saved in this browser', JSON.parse((await lsGet('bkh_prog_v1')) || '{}')[first.id] === 'done');
+  await learnFrame.locator('#dn-home').click();
+  ok('learn: finished lesson is marked done', (await learnFrame.locator('.lesson-row.done').count()) === 1);
+  // saving a word
+  await learnFrame.locator('.lesson-row').first().click();
+  await learnFrame.locator('.tok').first().click();
+  ok('learn: tapping a word shows its meaning and offers to save it', /Sholüm/.test(await learnFrame.locator('.word-pop').textContent()) && /hello, peace/.test(await learnFrame.locator('.word-pop .g').textContent()) && (await learnFrame.getByText('+ Save word').count()) === 1);
+  await learnFrame.getByText('+ Save word').click();
+  ok('learn: saved word counted on My Words', (await learnFrame.locator('#wbadge').textContent()) === '1');
+  await learnFrame.locator('nav button[data-v="words"]').click();
+  ok('learn: My Words lists it', (await learnFrame.locator('#mw-grid .w').count()) === 1 && /Sholüm/.test(await learnFrame.locator('#mw-grid .w').first().textContent()));
+  await learnFrame.locator('#mw-practice').click();
+  await learnFrame.locator('#pfc').click();
+  ok('learn: flashcard flips', await learnFrame.locator('#pfc.flip').count() === 1);
+  await learnFrame.locator('#pr-g').click();
+  ok('learn: practice finishes', /Practice complete/.test(await learnFrame.locator('#words').textContent()));
+  // reload: everything persists
+  await lf.evaluate(() => location.reload());
+  await learnFrame.locator('h1').waitFor();
+  ok('learn: saved words and progress survive a reload', (await learnFrame.locator('#wbadge').textContent()) === '1' && (await learnFrame.locator('.lesson-row.done').count()) === 1);
+  // explore / search
+  await learnFrame.locator('nav button[data-v="explore"]').click();
+  await learnFrame.locator('#ex-search').fill('Mishpoho');
+  await learnFrame.locator('.rc').first().waitFor();
+  ok('learn: Explore search finds a word from the book', /Mishpoho/.test(await learnFrame.locator('#ex-body').textContent()));
+  ok('learn: footer says the audio is approximate', /audio is approximate/.test(await learnFrame.locator('footer').textContent()));
+  // no request leaves the site
+  const out = [];
+  page.on('request', (q) => { if (!q.url().startsWith(BASE)) out.push(q.url()); });
+  await lf.evaluate(() => location.reload());
+  await learnFrame.locator('h1').waitFor();
+  await page.waitForTimeout(500);
+  ok('learn: reloading it makes no request to another site', out.length === 0, out);
+  ok('learn: the page holds no network calls or external hosts', !/fetch\(|XMLHttpRequest|WebSocket|https?:\/\/(?!www\.w3\.org)/.test(learnHtml));
 
   // ── 5. History, back button, logo, anchors ──────────────────────────────
   await page.goBack();
@@ -258,21 +221,8 @@ try {
   await p2.waitForFunction(() => location.pathname === '/translator' && !document.getElementById('view-translator').hidden, null, { timeout: 8000 }).catch(() => {});
   s = await state(p2);
   ok('direct /translator restores view', s.path === '/translator' && !s.transHidden, s);
-  await ready(p2).then(() => ok('direct visit: translator ready', true)).catch(() => ok('direct visit: translator ready', false));
+  await p2.frameLocator('#learn-frame').locator('.lesson-row').first().waitFor({ timeout: 10000 }).then(() => ok('direct visit: lessons ready', true), () => ok('direct visit: lessons ready', false));
   await p2.close();
-
-  // ── 7. AI fallback (mocked worker) ───────────────────────────────────────
-  aiEndpoint = '/__ai'; aiCalls = 0;
-  const p3 = await browser.newPage(); watch(p3);
-  await p3.goto(BASE + '/translator', { waitUntil: 'domcontentloaded' });
-  await ready(p3);
-  r = await translate(p3, 'water');
-  ok('AI mode: exact result skips the worker', r.out === 'Maim' && aiCalls === 0, { out: r.out, aiCalls });
-  r = await translate(p3, 'I live in Israel now');
-  ok('AI mode: worker called for non-verified input', aiCalls === 1, { aiCalls });
-  ok('AI mode: AI output shown and labelled', r.out === 'AI(I live in Israel now)' && /ai-assisted/.test(r.badge) && /grounded on 8 examples/.test(r.note), r);
-  aiEndpoint = '';
-  await p3.close();
 
   // ── 8. Desktop + mobile layout ──────────────────────────────────────────
   const d = await browser.newPage({ viewport: { width: 1280, height: 900 } }); watch(d);
@@ -326,93 +276,35 @@ try {
   await m.click('.nav-cta');
   s = await state(m);
   ok('mobile: CTA → translator', s.path === '/translator' && !s.transHidden, s);
-  await ready(m);
-  r = await translate(m, 'Where do you live?');
-  ok('mobile translator: formal/informal shown', /informal/.test(r.out), r.out);
-  ok('mobile translator: no horizontal overflow', await m.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 1);
-  const btnW = await m.$eval('#trGo', (e) => e.getBoundingClientRect().width);
-  ok('mobile translator: full-width Translate button', btnW > 300, { btnW });
-  const small = await m.$$eval('.tr-tabs button, .tr-script button, #trGo, .tr-iconbtn', (els) => els.filter((e) => e.getBoundingClientRect().height < 32).map((e) => e.textContent));
-  ok('mobile translator: touch targets ≥ 32px', small.length === 0, small);
+  const mf = m.frameLocator('#learn-frame');
+  await mf.locator('.lesson-row').first().waitFor({ timeout: 10000 });
+  ok('mobile learn: no horizontal overflow', await m.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 1);
+  ok('mobile learn: the frame fits the screen', await m.evaluate(() => { const b = document.getElementById('learn-frame').getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth + 1 && b.height >= 400; }));
+  ok('mobile learn: no overflow inside the lesson page', await m.frames().find((f) => f.url().endsWith('/translator/learn/')).evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 1);
+  ok('mobile learn: lesson rows are comfortable tap targets', await mf.locator('.lesson-row').first().evaluate((e) => e.getBoundingClientRect().height >= 44));
   await m.close();
-
-  // ── 8b. Similar spellings (offline; no model, no download) ─────────────
-  const sctx = await browser.newContext();
-  const sp = await sctx.newPage(); watch(sp);
-  const offsite = [];
-  sp.on('request', (q) => { if (!q.url().startsWith(BASE)) offsite.push(q.url()); });
-  await sp.goto(BASE + '/translator', { waitUntil: 'domcontentloaded' });
-  await ready(sp);
-  await sp.waitForLoadState('networkidle').catch(() => {});
-  offsite.length = 0;      // the portfolio's own web fonts load with the page; from here on, only the translator is working
-  r = await translate(sp, 'I am a docter');
-  await sp.waitForSelector('#trSimilar .tr-chip', { timeout: 5000 }).catch(() => {});
-  const chips = await sp.$$eval('#trSimilar .tr-chip', (els) => els.map((e) => e.textContent));
-  ok('similar: a misspelled word is offered the book word spelled like it (doctor → düxtur)', /^doctor\s*düxtur/.test(chips[0] ?? ''), chips);
-  ok('similar: labelled as spellings, not translations, and not as AI', /not translations/.test(await sp.textContent('#trSimilar')) && !/\bAI\b|model/i.test(await sp.textContent('#trSimilar')));
-  await sp.click('#trSimilar .tr-chip >> nth=0');
-  await sp.waitForFunction(() => document.getElementById('trInput').value !== 'I am a docter', null, { timeout: 5000 }).catch(() => {});
-  ok('similar: picking edits the sentence', (await sp.inputValue('#trInput')) === 'I am a doctor', await sp.inputValue('#trInput'));
-  await sp.waitForFunction(() => /düxturam/.test(document.getElementById('trOutput').textContent), null, { timeout: 5000 }).catch(() => {});
-  ok('similar: edited sentence translated from the source', (await sp.textContent('#trOutput')).trim() === 'Man düxturam', await sp.textContent('#trOutput'));
-  ok('similar: the pick is labelled', /your pick/i.test(await sp.textContent('#trNote')), await sp.textContent('#trNote'));
-  r = await translate(sp, 'I am a physician');
-  ok('similar: no offer when nothing in the book is spelled alike', await sp.$('#trSimilar') === null);
-  ok('similar: translating and suggesting make no request to any other site', offsite.length === 0, offsite);
-  await sctx.close();
-
-  // ── 8b2. AI draft layer: used only where the book has nothing, always labelled ──
-  const dctx = await browser.newContext();
-  const dp = await dctx.newPage(); watch(dp);
-  await dp.goto(BASE + '/translator', { waitUntil: 'load' });
-  await ready(dp);
-  ok('draft: the status line counts book entries and AI-draft entries separately', /book entries \+ [\d,]+ AI draft/.test(await dp.textContent('#trStatus')), await dp.textContent('#trStatus'));
-  r = await translate(dp, 'computer');
-  ok('draft: a word only the fallback has is shown as “Tajik fallback · adapted”, not as a translation', await dp.$('#trAiDraft') !== null && /Tajik fallback · adapted/.test(r.badge) && !/Printed|Built|high|medium/i.test(r.badge), r.badge);
-  ok('draft: says the word is not in the book and not checked by a speaker', /a word the book lacks, not checked by a speaker/.test(await dp.textContent('#trAiDraft')));
-  r = await translate(dp, 'Nobody came.');
-  ok('draft: a whole sentence from the draft is shown as “AI draft · unverified”', r.out.includes('Hej kas naomad') && /AI draft · unverified/.test(r.badge) && /not from the book, not checked by a speaker/.test(await dp.textContent('#trAiDraft')), r.badge);
-  r = await translate(dp, 'they');
-  ok('draft: grammar words come from the book only (closed-class lock)', !/Tajik fallback|AI draft/.test(r.badge) && await dp.$('#trAiDraft') === null, r);
-  r = await translate(dp, 'Good morning');
-  ok('draft: a book answer carries no AI-draft label anywhere', r.out === 'Safro tüvo!' && await dp.$('#trAiDraft') === null && !/AI draft/.test(r.badge) && !/AI draft/.test(await dp.textContent('.tr-result').catch(() => '') ?? ''), r.badge);
-  r = await translate(dp, 'three books');
-  ok('draft: what the book can build stays the book’s (the draft prints it too)', r.out === 'seta kitov' && await dp.$('#trAiDraft') === null && !/AI draft/.test(r.badge), r);
-  await dp.click('.tr-tabs > button:nth-child(2)');
-  r = await translate(dp, 'Man moshin doram');
-  ok('draft: Buxori → English with one draft word is labelled, and only that word is tagged', /I have a car/.test(r.out) && /Tajik fallback · adapted/.test(r.badge)
-    && (await dp.$$eval('#trBreakdown .tr-word', (els) => els.map((e) => !!e.querySelector('.tr-draft-tag')))).join() === 'false,true,false', r);
-  r = await translate(dp, 'Man kitov doram');
-  ok('draft: Buxori → English from the book is unlabelled', r.out === 'I have a book.' && !/AI draft/.test(r.badge) && await dp.$('.tr-draft-tag') === null, r.badge);
-  await dctx.close();
 
   // ── 8c. Offline (service worker) ─────────────────────────────────────────
   const octx = await browser.newContext();
   const op = await octx.newPage(); watch(op);
   await op.goto(BASE + '/', { waitUntil: 'load' });
-  // one visit to the portfolio is enough: the worker caches the translator in the background
+  // one visit to the portfolio is enough: the worker caches the lesson page in the background
   const cached = await op.evaluate(async () => {
     await navigator.serviceWorker.ready;
     for (let i = 0; i < 100; i++) {
-      const keys = (await (await caches.open('site-v1')).keys()).map((r) => new URL(r.url).pathname);
-      if (keys.some((k) => /buxori-index-.*\.json$/.test(k)) && keys.some((k) => /chunks\/reverse-/.test(k)) && keys.includes('/translator/app/translator.js')) return keys;
+      const keys = (await (await caches.open('site-v2')).keys()).map((r) => new URL(r.url).pathname);
+      if (keys.includes('/translator/learn/') && keys.includes('/index.html')) return keys;
       await new Promise((r) => setTimeout(r, 100));
     }
     return [];
   });
-  ok('offline: translator app and data cached after one visit', cached.length > 0, cached);
+  ok('offline: the lesson page is cached after one visit', cached.length > 0, cached);
+  ok('offline: the old translator app is not cached', !cached.some((k) => k.startsWith('/translator/app/')), cached);
   await octx.setOffline(true);
   await op.goto(BASE + '/translator', { waitUntil: 'domcontentloaded' }).catch(() => {});
   s = await state(op).catch(() => ({}));
   ok('offline: /translator opens from the cache', s.path === '/translator' && s.transHidden === false, s);
-  await ready(op).then(() => ok('offline: dataset loads', true), () => ok('offline: dataset loads', false));
-  r = await translate(op, 'Good morning');
-  ok('offline: English → Buxori works', r.out === 'Safro tüvo!', r.out);
-  await op.click('.tr-tabs > button:nth-child(2)');
-  r = await translate(op, 'Man kitov doram');
-  ok('offline: Buxori → English works', r.out === 'I have a book.', r.out);
-  r = await translate(op, 'Man moshin doram');
-  ok('offline: the AI draft is cached too, and still labelled', /I have a car/.test(r.out) && /Tajik fallback/.test(r.badge), r);
+  await op.frameLocator('#learn-frame').locator('.lesson-row').first().waitFor({ timeout: 8000 }).then(() => ok('offline: lessons load', true), () => ok('offline: lessons load', false));
   await op.goto(BASE + '/', { waitUntil: 'domcontentloaded' }).catch(() => {});
   s = await state(op).catch(() => ({}));
   ok('offline: portfolio opens from the cache', s.portHidden === false, s);
