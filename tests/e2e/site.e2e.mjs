@@ -380,6 +380,23 @@ try {
   ok('unknown paths get a real 404 page, not a redirect home', nf.status() === 404 && new URL(rp.url()).pathname === '/no-such-page' && /Page not found/.test(await rp.textContent('h1')));
   await rp.close();
 
+  // ── 9b. Clocks: the hero shows the visitor's own time, the footer Israel's ──
+  for (const tz of ['America/New_York', 'Asia/Tokyo']) {
+    const cc = await browser.newContext({ timezoneId: tz, viewport: { width: 1280, height: 800 } });
+    const cp = await cc.newPage(); watch(cp);
+    await cp.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+    const want = (zone) => new Intl.DateTimeFormat('en-GB', { timeZone: zone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date());
+    const got = await cp.evaluate(() => ({
+      hero: document.querySelector('[data-clock="local"] time').textContent,
+      place: document.querySelector('[data-clock="local"] [data-clock-zone]').textContent,
+      footer: document.querySelector('[data-clock="Asia/Jerusalem"] time').textContent,
+    }));
+    const city = tz.split('/').pop().replace(/_/g, ' ');
+    ok(`clock (${tz}): hero shows the visitor's time and place`, got.hero === want(tz) && got.place === city, got);
+    ok(`clock (${tz}): footer still shows Israel time`, got.footer === want('Asia/Jerusalem'), got);
+    await cc.close();
+  }
+
   // ── 10. Every page: no horizontal overflow on a phone ──────────────────
   const pm = await browser.newPage({ viewport: { width: 360, height: 760 }, isMobile: true, hasTouch: true }); watch(pm);
   for (const path of ['/', '/research/', '/research/dragon/', '/no-such-page', '/translator/learn/']) {

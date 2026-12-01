@@ -763,6 +763,7 @@ a.contact-row:hover .work-go { background: var(--accent); border-color: var(--ac
 
 @media (max-width: 420px) {
   .logo-text { display: none; }
+  .fact dd.clock small { display: block; margin: 0.45rem 0 0; overflow: hidden; text-overflow: ellipsis; }
   .tool-groups { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.25rem 1rem; }
   .footer-inner { grid-template-columns: minmax(0, 1fr); }
 }

@@ -181,28 +181,44 @@
     }, { passive: true });
   });
 
-  /* ── Local time (Israel) ────────────────────────────────────────────── */
-  var clocks = document.querySelectorAll('[data-clock]');
+  /* ── Clocks ─────────────────────────────────────────────────────────── */
+  // data-clock="Asia/Jerusalem" shows that zone; data-clock="local" shows the visitor's own
+  // time from their device settings (no lookup service, nothing leaves the browser).
+  var part = function (parts, type) {
+    for (var i = 0; i < parts.length; i++) if (parts[i].type === type) return parts[i].value;
+    return '';
+  };
+  var clocks = [];
+  each(document.querySelectorAll('[data-clock]'), function (el) {
+    var zone = el.getAttribute('data-clock');
+    var opts = { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }, zopts = { timeZoneName: 'shortOffset' };
+    if (zone && zone !== 'local') { opts.timeZone = zone; zopts.timeZone = zone; }
+    var c = { el: el, local: zone === 'local', t: null, z: null, place: '' };
+    try { c.t = new Intl.DateTimeFormat('en-GB', opts); } catch (e) { return; }
+    try { c.z = new Intl.DateTimeFormat('en-US', zopts); } catch (e) { /* older engines */ }
+    if (c.local) {
+      try {
+        var tz = new Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+        c.place = /\//.test(tz) ? tz.split('/').pop().replace(/_/g, ' ') : '';
+      } catch (e) { /* unknown zone */ }
+    }
+    clocks.push(c);
+  });
   if (clocks.length) {
-    var timeFmt = null, zoneFmt = null;
-    try { timeFmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jerusalem', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }); } catch (e) { /* no tz data */ }
-    try { zoneFmt = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Jerusalem', timeZoneName: 'shortOffset' }); } catch (e) { /* older engines */ }
-    var part = function (parts, type) {
-      for (var i = 0; i < parts.length; i++) if (parts[i].type === type) return parts[i].value;
-      return '';
-    };
     var tick = function () {
-      if (!timeFmt || !timeFmt.formatToParts) return;
       var now = new Date();
-      var tp = timeFmt.formatToParts(now);
-      var hh = part(tp, 'hour'), mm = part(tp, 'minute');
-      var zone = zoneFmt && zoneFmt.formatToParts ? part(zoneFmt.formatToParts(now), 'timeZoneName') : '';
-      each(clocks, function (el) {
-        var h = el.querySelector('[data-clock-h]'), m = el.querySelector('[data-clock-m]'), z = el.querySelector('[data-clock-zone]');
+      clocks.forEach(function (c) {
+        if (!c.t.formatToParts) return;
+        var tp = c.t.formatToParts(now), hh = part(tp, 'hour'), mm = part(tp, 'minute');
+        var h = c.el.querySelector('[data-clock-h]'), m = c.el.querySelector('[data-clock-m]'), z = c.el.querySelector('[data-clock-zone]');
         if (h) h.textContent = hh;
         if (m) m.textContent = mm;
-        if (z && zone) z.textContent = zone;
-        var t = el.querySelector('time');
+        if (z) {
+          var off = c.z && c.z.formatToParts ? part(c.z.formatToParts(now), 'timeZoneName') : '';
+          z.textContent = c.place || off;
+          if (c.place && off) z.setAttribute('title', off);
+        }
+        var t = c.el.querySelector('time');
         if (t) t.setAttribute('datetime', hh + ':' + mm);
       });
     };
