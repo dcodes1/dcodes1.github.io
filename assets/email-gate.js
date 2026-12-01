@@ -117,7 +117,7 @@
     close.addEventListener("click", function () { dialog.close(); });
 
     var head = el("div", "vault-head");
-    head.appendChild(el("span", "vault-tag", "// lock"));
+    head.appendChild(el("span", "vault-tag", "Lock"));
     var title = el("h3", "vault-title", "Fragment");
     title.id = "vaultTitle";
     head.appendChild(title);
@@ -134,7 +134,7 @@
     clearBtn.type = "button";
     clearBtn.disabled = true;
     clearBtn.addEventListener("click", function () { Object.keys(lit).forEach(function (i) { setLit(i, false); }); });
-    sendBtn = el("button", "eg-btn", "Transmit");
+    sendBtn = el("button", "eg-btn", "Unlock");
     sendBtn.type = "button";
     sendBtn.disabled = true;
     sendBtn.addEventListener("click", submit);
@@ -178,7 +178,7 @@
       dialog.classList.add("solved");
       say("", "");
       var box = el("div", "vault-open");
-      box.appendChild(el("span", "vault-tag", "// unlocked"));
+      box.appendChild(el("span", "vault-tag", "Unlocked"));
       var line = el("a", "vault-email");
       line.href = "mailto:" + email;
       box.appendChild(line);
