@@ -1,558 +1,452 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#06080b">
-<meta name="color-scheme" content="dark">
-<meta name="description" content="David Milov — offensive security, red team operations, and a Bukharian language course.">
-<title>David Milov — Offensive Security</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>David Milov · Offensive Security</title>
+<meta name="description" content="David Milov is a red team operator with about four years in offensive security, working on offensive tooling, reverse engineering, binary exploitation and cloud attack surface.">
+<meta name="author" content="David Milov">
+<link rel="canonical" href="https://davidmilov.com/">
+<meta name="theme-color" content="#0c0c0d">
+<meta name="color-scheme" content="dark light">
+<script>
+  (function () {
+    var d = document.documentElement, t;
+    try { t = localStorage.getItem('theme'); } catch (e) {}
+    if (t !== 'light' && t !== 'dark') t = window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    d.setAttribute('data-theme', t);
+    d.className += ' js';
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute('content', t === 'light' ? '#f4f3ef' : '#0c0c0d');
+  })();
+</script>
+<link rel="preload" href="/assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/ibm-plex-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="David Milov">
+<meta property="og:title" content="David Milov · Offensive Security">
+<meta property="og:description" content="Red team operator. Offensive tooling, reverse engineering and binary exploitation.">
+<meta property="og:url" content="https://davidmilov.com/">
+<meta property="og:image" content="https://davidmilov.com/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="David Milov, offensive security">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "David Milov",
+  "url": "https://davidmilov.com/",
+  "jobTitle": "Red Team Operator",
+  "knowsAbout": ["Offensive security", "Red teaming", "Reverse engineering", "Binary exploitation"],
+  "sameAs": ["https://github.com/dcodes1", "https://www.linkedin.com/in/davidgmilov/"]
+}
+</script>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 
-<!-- NAV -->
-<nav>
-  <a class="nav-logo" href="/" data-route="/">DAVID <span>//</span> SEC</a>
-  <ul class="nav-links" id="navLinks">
-    <li><a href="/translator" data-route="/translator">Learn Bukharian</a></li>
-    <li><a href="#projects">Projects</a></li>
-    <li><a href="#skills">Skills</a></li>
-    <li><a href="#certifications">Certs</a></li>
-    <li><a href="/research/">Research</a></li>
-    <li><a href="#about">Intel</a></li>
-    <li><a href="#contact">Contact</a></li>
-  </ul>
-  <div class="nav-status">
-    <div class="status-dot"></div>
-    OPERATOR ONLINE
+<nav class="site-nav" aria-label="Main">
+  <div class="nav-inner">
+    <a class="nav-logo" href="/" data-route="/" aria-label="David Milov, home">
+      <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><rect class="lm-bg" width="32" height="32" rx="8"/><path class="lm-fg" stroke-width="2.6" stroke-linejoin="round" d="M9.5 9.5h4.2a6.5 6.5 0 0 1 0 13H9.5z"/><rect class="lm-dot" x="20.6" y="19.4" width="3.6" height="3.6" rx=".6"/></svg>
+      <span class="logo-text">David Milov</span>
+    </a>
+    <ul class="nav-links" id="navLinks" data-spy>
+      <li><a href="#projects"><span class="nav-num">01</span>Work</a></li>
+      <li><a href="#skills"><span class="nav-num">02</span>Expertise</a></li>
+      <li><a href="#certifications"><span class="nav-num">03</span>Credentials</a></li>
+      <li><a href="#about"><span class="nav-num">04</span>About</a></li>
+      <li><a href="/research/"><span class="nav-num">05</span>Research</a></li>
+      <li><a href="#contact"><span class="nav-num">06</span>Contact</a></li>
+      <li class="nav-course"><a href="/translator" data-route="/translator"><span class="nav-num">07</span>Learn Bukharian</a></li>
+      <li class="nav-sheet-extra"><button type="button" class="sheet-theme" data-theme-toggle aria-label="Switch theme">Theme <span data-theme-label>Dark</span></button></li>
+    </ul>
+    <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 3.75a8.25 8.25 0 0 1 0 16.5z" fill="currentColor"/></svg>
+    </button>
+    <a class="nav-cta" href="/translator" data-route="/translator">Learn Bukharian</a>
+    <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span></button>
   </div>
-  <a class="nav-cta" href="/translator" data-route="/translator">◆ Learn Bukharian</a>
-  <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span></button>
+  <div class="nav-progress" aria-hidden="true"></div>
 </nav>
 
-<!-- ══ PORTFOLIO VIEW ══ -->
+<main id="main">
+
 <div id="view-portfolio" class="view">
 
-<!-- HERO -->
-<section id="hero">
-  <div class="hero-grid-bg"></div>
-  <div class="hero-content">
-    <div class="hero-tag"><span class="status-dot"></span>Penetration Tester · Red Team Operator</div>
-    <h1 class="hero-name">David <span class="grad">Milov</span></h1>
-    <div class="hero-role">Offensive Security</div>
-    <div class="hero-subtitle"><span>Red Team</span><span>Exploit Dev</span><span>Cloud Ops</span></div>
-    <p class="hero-bio">
-      <strong>~4 years</strong> of offensive security experience.
-      Specializing in <strong>offensive tooling</strong> and <strong>low level research</strong>.
-    </p>
-    <div class="hero-cta">
-      <a href="#projects" class="btn btn-primary">View Projects →</a>
-      <a href="https://github.com/dcodes1" target="_blank" rel="noopener" class="btn btn-ghost">GitHub</a>
-      <a href="#contact" class="btn btn-ghost">Contact</a>
+<header class="hero" id="top">
+  <canvas class="hero-canvas" data-hexfield aria-hidden="true"></canvas>
+  <div class="wrap">
+    <p class="hero-eyebrow load" style="--d:.05s"><span class="pulse" aria-hidden="true"></span>Offensive security <span class="sep" aria-hidden="true">/</span> Red team</p>
+    <h1 class="hero-name"><span class="mask"><span class="word">David</span></span> <span class="mask"><span class="word" style="--d:.2s">Milov</span></span></h1>
+    <div class="hero-bottom">
+      <p class="hero-lead load" style="--d:.45s">Red team operator with about four years in offensive security. I write <strong>offensive tooling</strong> and do <strong class="nowrap">low-level research</strong>, mostly reverse engineering and binary exploitation, with a growing focus on cloud attack surface.</p>
+      <div class="hero-cta load" style="--d:.55s">
+        <a class="btn btn-primary" href="#projects">Selected work <svg class="icon i-down" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v11M3.5 9 8 13.5 12.5 9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="btn" href="https://github.com/dcodes1" target="_blank" rel="noopener">GitHub <svg class="icon i-out" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="btn" href="https://www.linkedin.com/in/davidgmilov/" target="_blank" rel="noopener">LinkedIn <svg class="icon i-out" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </div>
     </div>
+    <dl class="hero-facts load" style="--d:.7s">
+      <div class="fact"><dt>Offensive security</dt><dd>~4 years</dd></div>
+      <div class="fact"><dt>Certifications</dt><dd>5 CompTIA</dd></div>
+      <div class="fact"><dt>B.S. Cybersecurity</dt><dd>WGU<small>in progress</small></dd></div>
+      <div class="fact" data-clock="local"><dt>Your local time</dt><dd class="clock"><time><span data-clock-h>--</span><span class="blink">:</span><span data-clock-m>--</span></time><small data-clock-zone></small></dd></div>
+    </dl>
   </div>
-  <div class="hero-corner" aria-label="Operator status">
-    <div class="term-bar"><i></i><i></i><i></i><em>status.sh</em></div>
-    <div class="term-body">
-      <div><span class="p">$</span> ./status --operator</div>
-      <div><span class="k">status</span><span class="hi">ACTIVE</span></div>
-      <div><span class="k">location</span>IL / REMOTE</div>
-      <div><span class="k">focus</span>red team · exploit dev</div>
-      <div><span class="k">platform</span>HackTheBox</div>
-      <div><span class="p">$</span> <span class="cursor"></span></div>
+</header>
+
+<section class="section" id="projects" aria-labelledby="projects-title">
+  <div class="wrap section-grid">
+    <div class="section-head reveal">
+      <p class="section-index" aria-hidden="true">01</p>
+      <h2 class="section-title" id="projects-title">Selected work</h2>
+      <p class="section-note">A framework I'm building, a reverse-engineering write-up, and a course in Bukhori.</p>
     </div>
+    <ol class="work-list">
+      <li class="work-item reveal" data-spotlight>
+        <span class="work-num" aria-hidden="true">01</span>
+        <div class="work-main">
+          <p class="work-kind">Offensive framework · Python</p>
+          <h3 class="work-title"><a href="https://github.com/dcodes1/redteam" target="_blank" rel="noopener"><span class="work-title-text">FogJack</span></a></h3>
+          <p class="work-desc">A modular offensive security framework for Kali Linux. It covers network scanning, vulnerability flagging and post-exploitation, and I'm extending it into cloud misconfiguration exploitation across AWS, Azure and GCP.</p>
+          <ul class="tags" aria-label="Topics"><li>Python</li><li>Kali Linux</li><li>Network scanning</li><li>Post-exploitation</li><li>AWS</li><li>Azure</li><li>GCP</li></ul>
+        </div>
+        <div class="work-side">
+          <span class="status is-active">In development</span>
+          <span class="work-go" aria-hidden="true"><svg class="icon i-out" viewBox="0 0 16 16"><path d="M4.5 11.5l7-7M5.5 4.5h6v6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </div>
+      </li>
+      <li class="work-item reveal" data-spotlight>
+        <span class="work-num" aria-hidden="true">02</span>
+        <div class="work-main">
+          <p class="work-kind">Case study · pwnable.kr</p>
+          <h3 class="work-title"><a href="/research/dragon/"><span class="work-title-text">Dragon</span></a></h3>
+          <p class="work-desc">How I worked through a 32-bit Linux ELF from pwnable.kr's Rookiss set: recon with <code>file</code> and <code>checksec</code>, mapping control flow in Ghidra, and checking the decompiler against the assembly. Spoiler-free, no solution or flag.</p>
+          <ul class="tags" aria-label="Topics"><li>Ghidra</li><li>x86</li><li>Linux ELF</li><li>Memory safety</li></ul>
+        </div>
+        <div class="work-side">
+          <span class="status is-done">Published</span>
+          <span class="work-go" aria-hidden="true"><svg class="icon i-next" viewBox="0 0 16 16"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </div>
+      </li>
+      <li class="work-item reveal" data-spotlight>
+        <span class="work-num" aria-hidden="true">03</span>
+        <div class="work-main">
+          <p class="work-kind">Web app · Language</p>
+          <h3 class="work-title"><a href="/translator" data-route="/translator"><span class="work-title-text">Learn Bukharian by Speaking</span></a></h3>
+          <p class="work-desc">A course in Bukhori, the Judeo-Tajik language of Bukharian Jews. Twelve lessons built around spoken sentences, with tap-to-translate words, saved vocabulary and flashcards. It runs entirely in the browser and works offline.</p>
+          <ul class="tags" aria-label="Topics"><li>12 lessons</li><li>Flashcards</li><li>Works offline</li></ul>
+        </div>
+        <div class="work-side">
+          <span class="status is-done">Live</span>
+          <span class="work-go" aria-hidden="true"><svg class="icon i-next" viewBox="0 0 16 16"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </div>
+      </li>
+    </ol>
   </div>
 </section>
 
-<hr class="divider">
-
-<!-- PROJECTS -->
-<section id="projects">
-  <div class="section-header">
-    <span class="section-label">// 01</span>
-    <h2 class="section-title">Projects</h2>
-    <div class="section-line"></div>
-  </div>
-
-  <div class="projects-grid">
-
-    <!-- FogJack -->
-    <div class="project-card active-dev" style="cursor:pointer;" onclick="window.open('https://github.com/dcodes1/redteam','_blank')">
-      <div class="project-id">OP-001</div>
-      <div class="project-name">FogJack</div>
-      <div class="project-type">Offensive Framework &nbsp;·&nbsp; Python</div>
-      <p class="project-desc">
-        Modular Python-based offensive security framework built for Kali Linux. 
-        Covers network scanning, vulnerability flagging, and post exploitation 
-        capabilities. Expanding into cloud misconfiguration exploitation across 
-        AWS, Azure, and GCP.
-      </p>
-      <div class="project-tags">
-        <span class="tag lang">Python</span>
-        <span class="tag">Network Scanning</span>
-        <span class="tag">Post Exploitation</span>
-        <span class="tag">Cloud Abuse</span>
-        <span class="tag">AWS</span>
-        <span class="tag">Azure</span>
-        <span class="tag">GCP</span>
-        <span class="tag">Kali Linux</span>
-      </div>
-      <div class="project-links">
-        <a href="https://github.com/dcodes1" target="_blank">→ GitHub</a>
-        <a href="#">→ Docs</a>
-      </div>
-    </div>
-
-  </div>
-</section>
-
-<hr class="divider">
-
-<!-- SKILLS -->
-<section id="skills">
-  <div class="section-header">
-    <span class="section-label">// 02</span>
-    <h2 class="section-title">Skills</h2>
-    <div class="section-line"></div>
-  </div>
-
-  <div class="skills-layout">
-    <div>
-      <div class="skills-group">
-        <div class="skills-group-title">Reverse Engineering</div>
-        <div class="skill-item"><span class="skill-name">Static Analysis</span><div class="skill-bar-wrap"><div class="skill-bar" style="width:82%"></div></div></div>
-        <div class="skill-item"><span class="skill-name">Dynamic Analysis</span><div class="skill-bar-wrap"><div class="skill-bar" style="width:80%"></div></div></div>
-      </div>
-
-      <div class="skills-group">
-        <div class="skills-group-title">Binary Exploitation</div>
-        <div class="skill-item"><span class="skill-name">Stack Buffer Overflow</span><div class="skill-bar-wrap"><div class="skill-bar" style="width:78%"></div></div></div>
-        <div class="skill-item"><span class="skill-name">Kernel Research</span><div class="skill-bar-wrap"><div class="skill-bar" style="width:60%"></div></div></div>
-      </div>
-
-      <div class="skills-group">
-        <div class="skills-group-title">Malware Development</div>
-        <div class="skill-item"><span class="skill-name">AV / EDR Evasion</span><div class="skill-bar-wrap"><div class="skill-bar" style="width:75%"></div></div></div>
-        <div class="skill-item"><span class="skill-name">Initial Access</span><div class="skill-bar-wrap"><div class="skill-bar" style="width:78%"></div></div></div>
-        <div class="skill-item"><span class="skill-name">Post Exploitation</span><div class="skill-bar-wrap"><div class="skill-bar" style="width:74%"></div></div></div>
-        <div class="skill-item"><span class="skill-name">Shellcode Injection</span><div class="skill-bar-wrap"><div class="skill-bar" style="width:70%"></div></div></div>
-      </div>
-
-      <div class="skills-group">
-        <div class="skills-group-title">Programming</div>
-        <div class="skill-item"><span class="skill-name">Python</span><div class="skill-bar-wrap"><div class="skill-bar" style="width:85%"></div></div></div>
-        <div class="skill-item"><span class="skill-name">C / C++</span><div class="skill-bar-wrap"><div class="skill-bar" style="width:68%"></div></div></div>
-        <div class="skill-item"><span class="skill-name">Bash / Shell</span><div class="skill-bar-wrap"><div class="skill-bar" style="width:52%"></div></div></div>
-      </div>
-    </div>
-
-    <div>
-      <div class="skills-group">
-        <div class="skills-group-title">Current Projects</div>
-        <div class="certs-grid">
-          <div class="cert-card">
-            <div class="cert-name">FogJack</div>
-            <div class="cert-issuer">Offensive Framework</div>
-            <div class="cert-status in-progress">⟳ Active Dev</div>
-          </div>
-          <div class="cert-card">
-            <div class="cert-name">Kernel Research</div>
-            <div class="cert-issuer">Binary Exploitation</div>
-            <div class="cert-status in-progress">⟳ Active</div>
-          </div>
-          <div class="cert-card">
-            <div class="cert-name">B.S. Cyber</div>
-            <div class="cert-issuer">WGU</div>
-            <div class="cert-status in-progress">⟳ In Progress</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="skills-group" style="margin-top:2rem;">
-        <div class="skills-group-title">Toolset</div>
-        <div class="project-tags" style="gap:0.5rem;">
-          <span class="tag lang">Kali Linux</span>
-          <span class="tag lang">PwnTools</span>
-          <span class="tag">Metasploit</span>
-          <span class="tag">Nmap</span>
-          <span class="tag">Sliver C2</span>
-          <span class="tag">Burp Suite</span>
-          <span class="tag">Wireshark</span>
-          <span class="tag">BloodHound</span>
-          <span class="tag">Impacket</span>
-          <span class="tag">GDB / PEDA</span>
-          <span class="tag">Ghidra</span>
-          <span class="tag">MITRE ATT&CK</span>
-          <span class="tag">Docker</span>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<hr class="divider">
-
-<!-- CERTIFICATIONS CAROUSEL -->
-<section id="certifications" style="max-width:1200px;">
-  <div class="section-header">
-    <span class="section-label">// 03</span>
-    <h2 class="section-title">Certifications</h2>
-    <div class="section-line"></div>
-  </div>
-
-  <div class="carousel-wrap">
-    <button class="carousel-btn carousel-prev" onclick="slideCarousel(-1)">&#8592;</button>
-    <div class="carousel-track-wrap">
-      <div class="carousel-track" id="carouselTrack">
-
-        <div class="carousel-card">
-          <div class="carousel-icon">✓</div>
-          <div class="carousel-cert-name">A+</div>
-          <div class="carousel-issuer">CompTIA</div>
-          <div class="carousel-status earned">Earned</div>
-        </div>
-
-        <div class="carousel-card">
-          <div class="carousel-icon">✓</div>
-          <div class="carousel-cert-name">Network+</div>
-          <div class="carousel-issuer">CompTIA</div>
-          <div class="carousel-status earned">Earned</div>
-        </div>
-
-        <div class="carousel-card">
-          <div class="carousel-icon">✓</div>
-          <div class="carousel-cert-name">Security+</div>
-          <div class="carousel-issuer">CompTIA</div>
-          <div class="carousel-status earned">Earned</div>
-        </div>
-
-        <div class="carousel-card">
-          <div class="carousel-icon">✓</div>
-          <div class="carousel-cert-name">Project+</div>
-          <div class="carousel-issuer">CompTIA</div>
-          <div class="carousel-status earned">Earned</div>
-        </div>
-
-        <div class="carousel-card">
-          <div class="carousel-icon">✓</div>
-          <div class="carousel-cert-name">CySA+</div>
-          <div class="carousel-issuer">CompTIA</div>
-          <div class="carousel-status earned">Earned</div>
-        </div>
-
-        <div class="carousel-card">
-          <div class="carousel-icon">⟳</div>
-          <div class="carousel-cert-name">B.S. Cyber</div>
-          <div class="carousel-issuer">WGU</div>
-          <div class="carousel-status in-progress">In Progress</div>
-        </div>
-
-      </div>
-    </div>
-    <button class="carousel-btn carousel-next" onclick="slideCarousel(1)">&#8594;</button>
-  </div>
-
-  <div class="carousel-dots" id="carouselDots"></div>
-</section>
-
-<hr class="divider">
-
-<!-- ABOUT -->
-<section id="about">
-  <div class="section-header">
-    <span class="section-label">// 04</span>
-    <h2 class="section-title">Intel File</h2>
-    <div class="section-line"></div>
-  </div>
-  <div class="about-grid">
-    <div class="about-text">
-      <p>
-        I'm a <strong>red teamer with ~4 years</strong> of hands-on red team experience, currently completing a <strong>B.S. in Cybersecurity at WGU</strong>. 
-        My work lives at the intersection of offensive tooling, adversary simulation, and 
-        practical exploit development.
-      </p>
-      <p>
-        Beyond the technical, I'm passionate about researching <strong>cognitive science</strong> 
-        and how it can be applied to absorb information faster and more effectively. 
-        I also enjoy <strong>learning languages</strong>, currently working across Hebrew, Arabic, and reviving the language of my diaspora, Bukhori.
-      </p>
-      <p>
-        Currently focused on: expanding my <strong>low level C/C++ capabilities</strong>, 
-        <strong>improving efficiency in cyber operations</strong>, and advanced cloud attack 
-        surface research.
-      </p>
+<section class="section" id="skills" aria-labelledby="skills-title">
+  <div class="wrap section-grid">
+    <div class="section-head reveal">
+      <p class="section-index" aria-hidden="true">02</p>
+      <h2 class="section-title" id="skills-title">Expertise</h2>
+      <p class="section-note">Where most of my time goes, and the tools I reach for.</p>
     </div>
     <div>
-      <div class="intel-box">
-        <div class="intel-box-title">// Subject File</div>
-        <div class="intel-row"><span class="intel-key">ROLE</span><span class="intel-val green">Red Teamer</span></div>
-        <div class="intel-row"><span class="intel-key">EXP</span><span class="intel-val">~4 Years Red Team</span></div>
-        <div class="intel-row"><span class="intel-key">STATUS</span><span class="intel-val green">Active Operator</span></div>
-        <div class="intel-row"><span class="intel-key">EDUCATION</span><span class="intel-val">WGU B.S. Cyber</span></div>
-        <div class="intel-row"><span class="intel-key">PLATFORM</span><span class="intel-val">HackTheBox</span></div>
-        <div class="intel-row"><span class="intel-key">LANGUAGES</span><span class="intel-val">EN · HE · AR · RU · Bukhori</span></div>
-        <div class="intel-row"><span class="intel-key">LOCATION</span><span class="intel-val">Israel</span></div>
+      <div class="cap-grid reveal">
+        <div class="cap">
+          <span class="cap-n" aria-hidden="true">A</span>
+          <h3>Reverse engineering</h3>
+          <ul><li>Static analysis</li><li>Dynamic analysis</li></ul>
+        </div>
+        <div class="cap">
+          <span class="cap-n" aria-hidden="true">B</span>
+          <h3>Binary exploitation</h3>
+          <ul><li>Stack buffer overflows</li><li>Kernel research</li></ul>
+        </div>
+        <div class="cap">
+          <span class="cap-n" aria-hidden="true">C</span>
+          <h3>Malware development</h3>
+          <ul><li>AV and EDR evasion</li><li>Initial access</li><li>Post-exploitation</li><li>Shellcode injection</li></ul>
+        </div>
+        <div class="cap">
+          <span class="cap-n" aria-hidden="true">D</span>
+          <h3>Programming</h3>
+          <ul><li>Python</li><li>C and C++</li><li>Bash</li></ul>
+        </div>
+      </div>
+      <div class="toolset reveal">
+        <h3 class="toolset-title">Toolset</h3>
+        <div class="tool-groups">
+          <div><h4>Reversing and exploits</h4><ul><li>Ghidra</li><li>GDB with PEDA</li><li>pwntools</li></ul></div>
+          <div><h4>Operations</h4><ul><li>Metasploit</li><li>Sliver C2</li><li>Impacket</li><li>BloodHound</li></ul></div>
+          <div><h4>Network and web</h4><ul><li>Nmap</li><li>Wireshark</li><li>Burp Suite</li></ul></div>
+          <div><h4>Platform and method</h4><ul><li>Kali Linux</li><li>Docker</li><li>MITRE ATT&amp;CK</li></ul></div>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
-<hr class="divider">
-
-<!-- CONTACT -->
-<section id="contact">
-  <div class="section-header">
-    <span class="section-label">// 05</span>
-    <h2 class="section-title">Contact</h2>
-    <div class="section-line"></div>
-  </div>
-
-  <div class="contact-grid">
-    <a class="contact-card" href="https://github.com/dcodes1" target="_blank">
-      <div class="contact-platform">// GitHub</div>
-      <div class="contact-handle">github.com/dcodes1</div>
-      <div class="contact-note">Source code &amp; projects</div>
-    </a>
-    <a class="contact-card" href="https://www.linkedin.com/in/davidgmilov/" target="_blank">
-      <div class="contact-platform">// LinkedIn</div>
-      <div class="contact-handle">davidgmilov</div>
-      <div class="contact-note">Professional network</div>
-    </a>
-    <div class="contact-card email-gate" id="emailGate">
-      <div class="contact-platform">// Email</div>
-      <div class="contact-handle" id="emailHandle">Sealed</div>
-      <div class="contact-note">Behind a small lock</div>
-      <div class="eg-body">
-        <button type="button" class="eg-btn" id="emailOpen">Open the lock</button>
-        <noscript><div class="eg-msg">The lock needs JavaScript. LinkedIn works too.</div></noscript>
+<section class="section" id="certifications" aria-labelledby="certifications-title">
+  <div class="wrap section-grid">
+    <div class="section-head reveal">
+      <p class="section-index" aria-hidden="true">03</p>
+      <h2 class="section-title" id="certifications-title">Credentials</h2>
+    </div>
+    <div>
+      <div class="cred-group reveal">
+        <p class="cred-label">Certifications</p>
+        <ul class="cred-list">
+          <li class="cred"><div><p class="cred-name">CompTIA CySA+</p><p class="cred-meta">Cybersecurity Analyst</p></div><span class="status is-done">Earned</span></li>
+          <li class="cred"><div><p class="cred-name">CompTIA Security+</p><p class="cred-meta">Core security</p></div><span class="status is-done">Earned</span></li>
+          <li class="cred"><div><p class="cred-name">CompTIA Network+</p><p class="cred-meta">Networking</p></div><span class="status is-done">Earned</span></li>
+          <li class="cred"><div><p class="cred-name">CompTIA A+</p><p class="cred-meta">IT operations and support</p></div><span class="status is-done">Earned</span></li>
+          <li class="cred"><div><p class="cred-name">CompTIA Project+</p><p class="cred-meta">Project management</p></div><span class="status is-done">Earned</span></li>
+        </ul>
+      </div>
+      <div class="cred-group reveal">
+        <p class="cred-label">Education</p>
+        <ul class="cred-list">
+          <li class="cred"><div><p class="cred-name">B.S. Cybersecurity</p><p class="cred-meta">Western Governors University</p></div><span class="status is-active">In progress</span></li>
+        </ul>
       </div>
     </div>
   </div>
 </section>
 
-</div><!-- ══ /PORTFOLIO VIEW ══ -->
+<section class="section" id="about" aria-labelledby="about-title">
+  <div class="wrap section-grid">
+    <div class="section-head reveal">
+      <p class="section-index" aria-hidden="true">04</p>
+      <h2 class="section-title" id="about-title">About</h2>
+    </div>
+    <div>
+      <div class="about-text reveal">
+        <p class="about-lead">I'm a red teamer with about four years of hands-on offensive security experience. Most of my work is offensive tooling, adversary simulation and practical exploit development.</p>
+        <p>I'm working toward a B.S. in Cybersecurity at Western Governors University. Outside of security I read a lot of cognitive science, mostly about how people take in new information and keep it. I also study languages: Hebrew, Arabic, and Bukhori, the language of my diaspora, which I want to help bring back. The Bukharian course on this site is part of that.</p>
+      </div>
+      <div class="about-cols">
+        <dl class="facts reveal">
+          <div><dt>Role</dt><dd>Red team operator, penetration tester</dd></div>
+          <div><dt>Focus</dt><dd>Offensive tooling, exploit development, cloud</dd></div>
+          <div><dt>Education</dt><dd>B.S. Cybersecurity, WGU (in progress)</dd></div>
+          <div><dt>Practice</dt><dd>Hack The Box</dd></div>
+          <div><dt>Languages</dt><dd>English, Hebrew, Arabic, Russian, Bukhori</dd></div>
+          <div><dt>Based in</dt><dd>Israel, working remotely</dd></div>
+        </dl>
+        <div class="now reveal" style="--d:.1s">
+          <h3><span class="pulse" aria-hidden="true"></span>Currently</h3>
+          <ul>
+            <li>Extending FogJack into cloud misconfiguration exploitation</li>
+            <li>Kernel research</li>
+            <li>Going deeper on low-level C and C++</li>
+            <li>Making cyber operations more efficient</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
 
-<!-- ══ TRANSLATOR VIEW (route: /translator) ══ -->
-<!-- For now this serves the self-contained "Learn Bukharian by Speaking" page (translator/learn/index.html).
-     The English ⇄ Buxori engine and its React app (src/, translator/app/) are kept in the repository but not loaded. -->
+<section class="section" id="contact" aria-labelledby="contact-title">
+  <div class="wrap section-grid">
+    <div class="section-head reveal">
+      <p class="section-index" aria-hidden="true">05</p>
+      <h2 class="section-title" id="contact-title">Contact</h2>
+    </div>
+    <div>
+      <p class="contact-lead reveal">LinkedIn is the quickest way to reach me. Email works too, once you get past a small lock that keeps scrapers out.</p>
+      <ul class="contact-list reveal">
+        <li>
+          <a class="contact-row" href="https://www.linkedin.com/in/davidgmilov/" target="_blank" rel="noopener">
+            <span class="contact-label">LinkedIn</span>
+            <span class="contact-value">in/davidgmilov</span>
+            <span class="work-go" aria-hidden="true"><svg class="icon i-out" viewBox="0 0 16 16"><path d="M4.5 11.5l7-7M5.5 4.5h6v6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </a>
+        </li>
+        <li>
+          <a class="contact-row" href="https://github.com/dcodes1" target="_blank" rel="noopener">
+            <span class="contact-label">GitHub</span>
+            <span class="contact-value">dcodes1</span>
+            <span class="work-go" aria-hidden="true"><svg class="icon i-out" viewBox="0 0 16 16"><path d="M4.5 11.5l7-7M5.5 4.5h6v6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </a>
+        </li>
+        <li>
+          <div class="contact-row email-gate" id="emailGate">
+            <span class="contact-label">Email</span>
+            <span class="contact-value" id="emailHandle">Sealed</span>
+            <div class="eg-body">
+              <button type="button" class="eg-btn" id="emailOpen">Open the lock</button>
+              <noscript><p class="eg-msg">The lock needs JavaScript. LinkedIn works too.</p></noscript>
+            </div>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</div><!-- /#view-portfolio -->
+
+<!-- /translator shows the self-contained course page (translator/learn/) in a frame. The
+     English ⇄ Buxori engine and its React app (src/, translator/app/) are kept but not loaded. -->
 <div id="view-translator" class="view" hidden>
-<section id="translator">
-  <div class="tr-page-head">
-    <a class="tr-back" href="/" data-route="/">← Portfolio</a>
-  </div>
-  <iframe id="learn-frame" class="learn-frame" title="Learn Bukharian by Speaking" data-src="/translator/learn/" loading="lazy">
-    <noscript>This page needs JavaScript.</noscript>
-  </iframe>
-</section>
-</div><!-- ══ /TRANSLATOR VIEW ══ -->
+  <section id="translator" aria-label="Learn Bukharian by Speaking">
+    <div class="tr-page-head">
+      <a class="tr-back" href="/" data-route="/"><svg class="icon i-back" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8h-11M7 3.5 2.5 8 7 12.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Portfolio</a>
+      <a class="tr-open" href="/translator/learn/" target="_blank" rel="noopener"><span class="tr-open-label">Open in a new tab</span><svg class="icon i-out" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M5.5 4.5h6v6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+    <iframe id="learn-frame" class="learn-frame" title="Learn Bukharian by Speaking" data-src="/translator/learn/" loading="lazy"></iframe>
+  </section>
+</div>
 
-<!-- FOOTER -->
-<footer>
-  <div>© <span id="year">2026</span> David Milov <span class="hi">//</span> Red Team Ops</div>
-  <div>All tools for authorized use only · <span class="hi">ethical hacking</span></div>
-  <div><span class="hi">operator online</span> <span class="cursor" style="width:7px;"></span></div>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <p class="footer-name">David Milov</p>
+      <p class="footer-note">Offensive security and red teaming. Tools and research published here are for authorized use only.</p>
+    </div>
+    <nav class="footer-col" aria-label="Site">
+      <p class="footer-label">Site</p>
+      <ul>
+        <li><a href="/#projects">Work</a></li>
+        <li><a href="/research/">Research</a></li>
+        <li><a href="/translator" data-route="/translator">Learn Bukharian</a></li>
+        <li><a href="/#contact">Contact</a></li>
+      </ul>
+    </nav>
+    <div class="footer-col">
+      <p class="footer-label">Elsewhere</p>
+      <ul>
+        <li><a href="https://github.com/dcodes1" target="_blank" rel="noopener">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/in/davidgmilov/" target="_blank" rel="noopener">LinkedIn</a></li>
+      </ul>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span data-year>2026</span> David Milov</span>
+      <span data-clock="Asia/Jerusalem">Israel <time><span data-clock-h>--</span>:<span data-clock-m>--</span></time></span>
+      <button type="button" class="to-top" data-to-top>Back to top <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13.5v-11M3.5 7 8 2.5 12.5 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+  </div>
 </footer>
 
-<script>
-  // Animate skill bars on scroll
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(e => {
-      if (e.isIntersecting) {
-        e.target.querySelectorAll('.skill-bar').forEach(bar => {
-          const w = bar.style.width;
-          bar.style.width = '0%';
-          setTimeout(() => {
-            bar.style.transition = 'width 1s cubic-bezier(0.4,0,0.2,1)';
-            bar.style.width = w;
-          }, 100);
-        });
-        observer.unobserve(e.target);
-      }
-    });
-  }, { threshold: 0.3 });
-
-  const skillsSection = document.querySelector('#skills');
-  if (skillsSection) observer.observe(skillsSection);
-
-  // Glitch effect on hero name hover
-  const heroName = document.querySelector('.hero-name');
-  if (heroName) {
-    heroName.addEventListener('mouseover', () => {
-      heroName.style.textShadow = '2px 0 var(--red), -2px 0 var(--green)';
-      setTimeout(() => { heroName.style.textShadow = 'none'; }, 150);
-    });
-  }
-
-  // Certifications carousel: native horizontal scroll with snap (swipe on
-  // touch), plus prev/next buttons and dots that follow the scroll position.
-  const track = document.getElementById('carouselTrack');
-  const dotsContainer = document.getElementById('carouselDots');
-  const trackWrap = track ? track.parentElement : null;
-  if (track && trackWrap && dotsContainer) {
-    const cards = track.querySelectorAll('.carousel-card');
-    const step = () => {
-      const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
-      return cards[0].getBoundingClientRect().width + gap;
-    };
-    const positions = () => Math.max(1, Math.round((trackWrap.scrollWidth - trackWrap.clientWidth) / step()) + 1);
-    const current = () => Math.round(trackWrap.scrollLeft / step());
-
-    const buildDots = () => {
-      dotsContainer.innerHTML = '';
-      const n = positions();
-      if (n < 2) return;
-      for (let i = 0; i < n; i++) {
-        const dot = document.createElement('button');
-        dot.type = 'button';
-        dot.className = 'carousel-dot';
-        dot.setAttribute('aria-label', 'Go to slide ' + (i + 1));
-        dot.addEventListener('click', () => trackWrap.scrollTo({ left: i * step() }));
-        dotsContainer.appendChild(dot);
-      }
-      syncDots();
-    };
-    const syncDots = () => {
-      const idx = current();
-      dotsContainer.querySelectorAll('.carousel-dot').forEach((d, i) => d.classList.toggle('active', i === idx));
-    };
-
-    window.slideCarousel = (dir) => trackWrap.scrollBy({ left: dir * step() });
-    trackWrap.addEventListener('scroll', () => requestAnimationFrame(syncDots), { passive: true });
-    let rt;
-    window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(buildDots, 150); });
-    buildDots();
-  }
-</script>
-
-<!-- TRANSLATOR ENGINE (English → Buxori) -->
-<script src="/assets/nav.js"></script>
-<script>
-  // Offline support (sw.js): after one visit the site and the translator work without a connection.
-  if ("serviceWorker" in navigator && location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1") {
-    window.addEventListener("load", function () { navigator.serviceWorker && navigator.serviceWorker.register("/sw.js").catch(function () {}); });
-  }
-</script>
+<script src="/assets/site.js"></script>
+<script src="/assets/hero.js" defer></script>
 <script src="/assets/email-gate.js" defer></script>
-<!-- CLIENT-SIDE ROUTER (portfolio ⇄ /translator) -->
 <script>
-(function () {
-  "use strict";
-  var PORT = document.getElementById("view-portfolio");
-  var TRANS = document.getElementById("view-translator");
-  if (!PORT || !TRANS) return;
-
-  var TITLES = {
-    "/": document.title,
-    "/translator": "Learn Bukharian // DAVID",
-  };
-
-  // The lesson page is only downloaded when first opened.
-  function loadTranslator() {
-    var f = document.getElementById("learn-frame");
-    if (f && !f.getAttribute("src")) f.setAttribute("src", f.getAttribute("data-src"));
+  // Offline support (sw.js): after one visit the site and the course work without a connection.
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
   }
+</script>
+<script>
+  // Router for the two views of this page: the portfolio ("/") and the course ("/translator").
+  (function () {
+    'use strict';
+    var PORT = document.getElementById('view-portfolio');
+    var TRANS = document.getElementById('view-translator');
+    if (!PORT || !TRANS) return;
 
-  function norm(path) {
-    if (!path) return "/";
-    path = path.replace(/\/+$/, "");          // strip trailing slash
-    return path === "/translator" ? "/translator" : "/";
-  }
+    var TITLES = { '/': document.title, '/translator': 'Learn Bukharian by Speaking · David Milov' };
 
-  function setActive(route) {
-    var links = document.querySelectorAll('[data-route="/translator"]');
-    for (var i = 0; i < links.length; i++) {
-      links[i].classList.toggle("active", route === "/translator");
+    function norm(path) {
+      path = (path || '/').replace(/\/+$/, '');
+      return path === '/translator' ? '/translator' : '/';
     }
-  }
 
-  // Show a view. scrollToId: optional portfolio anchor to scroll to.
-  function show(route, scrollToId) {
-    route = norm(route);
-    var toTranslator = route === "/translator";
-    TRANS.hidden = !toTranslator;
-    PORT.hidden = toTranslator;
-    // Re-trigger the fade each time the active view changes.
-    var active = toTranslator ? TRANS : PORT;
-    active.style.animation = "none";
-    // force reflow so the animation restarts
-    void active.offsetWidth;
-    active.style.animation = "";
-    setActive(route);
-    document.title = TITLES[route] || TITLES["/"];
-
-    if (scrollToId) {
-      var el = document.getElementById(scrollToId);
-      if (el) { el.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+    // The course page is only downloaded the first time it is opened.
+    function loadCourse() {
+      var f = document.getElementById('learn-frame');
+      if (f && !f.getAttribute('src')) f.setAttribute('src', f.getAttribute('data-src'));
     }
-    window.scrollTo(0, 0);
-    if (toTranslator) {
-      loadTranslator();
-      var inp = document.getElementById("trInput");
-      if (inp) { try { inp.focus({ preventScroll: true }); } catch (e) { inp.focus(); } }
+
+    function setActive(route) {
+      var links = document.querySelectorAll('[data-route="/translator"]');
+      for (var i = 0; i < links.length; i++) links[i].classList.toggle('active', route === '/translator');
     }
-  }
 
-  function navigate(route, scrollToId) {
-    route = norm(route);
-    if (norm(location.pathname) !== route) {
-      history.pushState({ route: route }, "", route);
-    }
-    show(route, scrollToId);
-  }
-
-  // Intercept explicit route links (logo, translator tab, back button).
-  document.addEventListener("click", function (e) {
-    var a = e.target.closest ? e.target.closest("a[data-route]") : null;
-    if (!a) return;
-    // allow new-tab / modified clicks to behave normally
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-    e.preventDefault();
-    navigate(a.getAttribute("data-route"));
-  });
-
-  // In-page anchor links (#projects …): if we're on the translator view,
-  // switch back to the portfolio first, then scroll to the target.
-  document.addEventListener("click", function (e) {
-    var a = e.target.closest ? e.target.closest('.nav-links a[href^="#"]') : null;
-    if (!a) return;
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-    var id = a.getAttribute("href").slice(1);
-    e.preventDefault();
-    if (norm(location.pathname) === "/translator") {
-      history.pushState({ route: "/" }, "", "/#" + id);
-      show("/", id);
-    } else {
-      // already on portfolio: just smooth-scroll, keep hash in URL
-      history.replaceState(history.state, "", "#" + id);
-      var el = document.getElementById(id);
-      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  });
-
-  window.addEventListener("popstate", function () {
-    show(location.pathname);
-  });
-
-  // Direct-visit support: 404.html stores the intended path here, then lands
-  // on "/". Restore the real URL without adding a history entry.
-  try {
-    var redirect = sessionStorage.getItem("spa-redirect");
-    if (redirect) {
-      sessionStorage.removeItem("spa-redirect");
-      var target = norm(redirect);
-      if (target !== norm(location.pathname)) {
-        history.replaceState({ route: target }, "", target);
+    function show(route, scrollToId) {
+      route = norm(route);
+      var toCourse = route === '/translator';
+      var changed = TRANS.hidden === toCourse;
+      TRANS.hidden = !toCourse;
+      PORT.hidden = toCourse;
+      if (changed) {
+        var view = toCourse ? TRANS : PORT;
+        view.classList.remove('is-entering');
+        void view.offsetWidth;
+        view.classList.add('is-entering');
       }
+      setActive(route);
+      document.title = TITLES[route];
+      document.querySelector('.site-nav').classList.toggle('is-solid', toCourse);
+      if (scrollToId) {
+        var el = document.getElementById(scrollToId);
+        if (el && !el.closest('[hidden]')) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+      }
+      window.scrollTo(0, 0);
+      if (toCourse) loadCourse();
     }
-  } catch (e) {}
 
-  // Initial route from the current URL (honour #section links from other pages).
-  show(location.pathname, location.hash ? decodeURIComponent(location.hash.slice(1)) : null);
-})();
+    function navigate(route, scrollToId) {
+      route = norm(route);
+      if (norm(location.pathname) !== route) history.pushState({ route: route }, '', route);
+      show(route, scrollToId);
+    }
+
+    function plainClick(e) { return !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0); }
+
+    // Route links: logo, "Learn Bukharian", "Portfolio".
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest ? e.target.closest('a[data-route]') : null;
+      if (!a || !plainClick(e)) return;
+      e.preventDefault();
+      navigate(a.getAttribute('data-route'));
+    });
+
+    // Section links (#projects, /#contact …): from the course view, switch back to the portfolio first.
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest ? e.target.closest('a[href^="#"], a[href^="/#"]') : null;
+      if (!a || !plainClick(e) || a.classList.contains('skip-link')) return;
+      var id = decodeURIComponent(a.getAttribute('href').split('#')[1] || '');
+      var target = id && document.getElementById(id);
+      if (!target || !PORT.contains(target)) return;
+      e.preventDefault();
+      if (norm(location.pathname) === '/translator') {
+        history.pushState({ route: '/' }, '', '/#' + id);
+        show('/', id);
+      } else {
+        history.replaceState(history.state, '', '#' + id);
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+
+    window.addEventListener('popstate', function () { show(location.pathname); });
+
+    // Direct visits: 404.html stores the requested path and lands on "/". Restore the real URL.
+    try {
+      var redirect = sessionStorage.getItem('spa-redirect');
+      if (redirect) {
+        sessionStorage.removeItem('spa-redirect');
+        var target = norm(redirect);
+        if (target !== norm(location.pathname)) history.replaceState({ route: target }, '', target);
+      }
+    } catch (e) {}
+
+    show(location.pathname, location.hash ? decodeURIComponent(location.hash.slice(1)) : null);
+  })();
 </script>
 </body>
 </html>

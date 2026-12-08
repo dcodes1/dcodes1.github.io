@@ -1,138 +1,202 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#06080b">
-<meta name="color-scheme" content="dark">
-<title>Dragon — A Spoiler-Free Reverse-Engineering Case Study · David Milov</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dragon: A Spoiler-Free Reverse-Engineering Case Study · David Milov</title>
 <meta name="description" content="My reverse-engineering workflow on pwnable.kr's Dragon (Rookiss): recon, mapping the binary in Ghidra, and general memory-safety lessons, with no solution or flag.">
+<meta name="author" content="David Milov">
+<link rel="canonical" href="https://davidmilov.com/research/dragon/">
+<meta name="theme-color" content="#0c0c0d">
+<meta name="color-scheme" content="dark light">
+<script>
+  (function () {
+    var d = document.documentElement, t;
+    try { t = localStorage.getItem('theme'); } catch (e) {}
+    if (t !== 'light' && t !== 'dark') t = window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    d.setAttribute('data-theme', t);
+    d.className += ' js';
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute('content', t === 'light' ? '#f4f3ef' : '#0c0c0d');
+  })();
+</script>
+<link rel="preload" href="/assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Dragon — A Spoiler-Free Reverse-Engineering Case Study">
+<meta property="og:site_name" content="David Milov">
+<meta property="og:title" content="Dragon: A Spoiler-Free Reverse-Engineering Case Study">
 <meta property="og:description" content="Reverse-engineering workflow and memory-safety lessons from pwnable.kr's Dragon, without spoilers.">
 <meta property="og:url" content="https://davidmilov.com/research/dragon/">
-<link rel="canonical" href="https://davidmilov.com/research/dragon/">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css">
+<meta property="og:image" content="https://davidmilov.com/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 
-<nav>
-  <a class="nav-logo" href="/">DAVID <span>//</span> SEC</a>
-  <ul class="nav-links" id="navLinks">
-    <li><a href="/translator">Buxori Translator</a></li>
-    <li><a href="/#projects">Projects</a></li>
-    <li><a href="/#skills">Skills</a></li>
-    <li><a href="/#certifications">Certs</a></li>
-    <li><a href="/research/" class="active" aria-current="page">Research</a></li>
-    <li><a href="/#about">Intel</a></li>
-    <li><a href="/#contact">Contact</a></li>
-  </ul>
-  <div class="nav-status">
-    <div class="status-dot"></div>
-    OPERATOR ONLINE
+<nav class="site-nav is-solid" aria-label="Main">
+  <div class="nav-inner">
+    <a class="nav-logo" href="/" aria-label="David Milov, home">
+      <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><rect class="lm-bg" width="32" height="32" rx="8"/><path class="lm-fg" stroke-width="2.6" stroke-linejoin="round" d="M9.5 9.5h4.2a6.5 6.5 0 0 1 0 13H9.5z"/><rect class="lm-dot" x="20.6" y="19.4" width="3.6" height="3.6" rx=".6"/></svg>
+      <span class="logo-text">David Milov</span>
+    </a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="/#projects"><span class="nav-num">01</span>Work</a></li>
+      <li><a href="/#skills"><span class="nav-num">02</span>Expertise</a></li>
+      <li><a href="/#certifications"><span class="nav-num">03</span>Credentials</a></li>
+      <li><a href="/#about"><span class="nav-num">04</span>About</a></li>
+      <li><a href="/research/" aria-current="page"><span class="nav-num">05</span>Research</a></li>
+      <li><a href="/#contact"><span class="nav-num">06</span>Contact</a></li>
+      <li class="nav-course"><a href="/translator"><span class="nav-num">07</span>Learn Bukharian</a></li>
+      <li class="nav-sheet-extra"><button type="button" class="sheet-theme" data-theme-toggle aria-label="Switch theme">Theme <span data-theme-label>Dark</span></button></li>
+    </ul>
+    <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 3.75a8.25 8.25 0 0 1 0 16.5z" fill="currentColor"/></svg>
+    </button>
+    <a class="nav-cta" href="/translator">Learn Bukharian</a>
+    <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span></button>
   </div>
-  <a class="nav-cta" href="/translator">◆ Translator</a>
-  <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span></button>
+  <div class="nav-progress" aria-hidden="true"></div>
 </nav>
 
-<main class="page">
-<article class="article">
-  <div class="crumbs"><a href="/">home</a><span>/</span><a href="/research/">research</a><span>/</span><span>dragon</span></div>
-
-  <span class="section-label">// RE CASE STUDY</span>
-  <h1>Dragon — A Spoiler-Free Reverse-Engineering Case Study</h1>
-  <p class="lede">My reverse-engineering workflow on a pwnable.kr binary-exploitation challenge, and the general lessons I took away.</p>
-
-  <div class="article-meta">
-    <span class="hi">pwnable.kr</span>
-    <span>Rookiss</span>
-    <span>Binary exploitation</span>
-    <span>Ghidra / Linux ELF</span>
-    <span>~3 min read</span>
-  </div>
-
-  <div class="notice" role="note">
-    <b>NO SPOILERS</b>
-    <span>This is a learning reflection, not a solution or walkthrough. It deliberately omits the challenge's vulnerability, solution, payload, and flag.</span>
-  </div>
-
-  <div class="prose">
-    <h2 id="introduction">Introduction</h2>
-    <p>Dragon is a binary-exploitation challenge from pwnable.kr's Rookiss category. This article documents my reverse-engineering workflow and the general lessons I took away, without revealing the challenge's vulnerability, solution, payload, or flag. I deliberately omit details that would allow a reader to reconstruct the solve.</p>
-
-    <h2 id="recon">Initial reconnaissance</h2>
-    <p>I began by inspecting the supplied executable with standard Linux tooling. The <code>file</code> command identified a 32-bit, little-endian Intel x86 ELF for Linux. The executable is dynamically linked and retains symbols, making function-level exploration easier in a disassembler. I also used <code>checksec</code> to survey mitigations: my notes recorded NX enabled, a stack canary, partial RELRO, and no PIE.</p>
-
-    <div class="term" aria-label="Recon notes">
-      <div class="term-bar"><i></i><i></i><i></i><em>recon notes · file / checksec</em></div>
-      <div class="term-body">
-        <div><span class="k">format</span>ELF 32-bit LSB · Intel x86 · Linux</div>
-        <div><span class="k">linking</span>dynamic · symbols retained</div>
-        <div><span class="k">NX</span><span class="hi">enabled</span></div>
-        <div><span class="k">canary</span><span class="hi">present</span></div>
-        <div><span class="k">RELRO</span>partial</div>
-        <div><span class="k">PIE</span>no</div>
+<main id="main" class="page">
+  <article class="wrap article-wrap">
+    <header class="article-head">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/research/">Research</a><span aria-hidden="true">/</span><span aria-current="page">Dragon</span></nav>
+      <p class="section-index">RE case study</p>
+      <h1 class="article-title load" style="--d:.05s">Dragon</h1>
+      <p class="article-sub load" style="--d:.12s">A spoiler-free reverse-engineering case study</p>
+      <p class="lede load" style="--d:.2s">My reverse-engineering workflow on a pwnable.kr binary-exploitation challenge, and the general lessons I took away.</p>
+      <div class="article-meta">
+        <span>pwnable.kr</span>
+        <span>Rookiss</span>
+        <span>Binary exploitation</span>
+        <span>Ghidra, Linux ELF</span>
+        <span>~3 min read</span>
       </div>
+      <div class="notice" role="note">
+        <b>No spoilers</b>
+        <span>This is a learning reflection, not a solution or walkthrough. It deliberately omits the challenge's vulnerability, solution, payload, and flag.</span>
+      </div>
+    </header>
+
+    <nav class="toc" aria-label="On this page" data-spy>
+      <p>On this page</p>
+      <ol>
+        <li><a href="#introduction">Introduction</a></li>
+        <li><a href="#recon">Initial reconnaissance</a></li>
+        <li><a href="#strings">From strings to hypotheses</a></li>
+        <li><a href="#ghidra">Mapping the program in Ghidra</a></li>
+        <li><a href="#evaluating">Evaluating suspicious behavior</a></li>
+        <li><a href="#low-level">Why low-level details matter</a></li>
+        <li><a href="#memory-safety">General memory-safety lessons</a></li>
+        <li><a href="#workflow">My workflow going forward</a></li>
+        <li><a href="#closing">Closing</a></li>
+        <li><a href="#publication-note">Publication note</a></li>
+      </ol>
+    </nav>
+
+    <div class="prose">
+      <h2 id="introduction">Introduction</h2>
+      <p>Dragon is a binary-exploitation challenge from pwnable.kr's Rookiss category. This article documents my reverse-engineering workflow and the general lessons I took away, without revealing the challenge's vulnerability, solution, payload, or flag. I deliberately omit details that would allow a reader to reconstruct the solve.</p>
+
+      <h2 id="recon">Initial reconnaissance</h2>
+      <p>I began by inspecting the supplied executable with standard Linux tooling. The <code>file</code> command identified a 32-bit, little-endian Intel x86 ELF for Linux. The executable is dynamically linked and retains symbols, making function-level exploration easier in a disassembler. I also used <code>checksec</code> to survey mitigations: my notes recorded NX enabled, a stack canary, partial RELRO, and no PIE.</p>
+
+      <figure class="spec">
+        <figcaption class="spec-head">Recon notes · file / checksec</figcaption>
+        <dl>
+          <div><dt>Format</dt><dd>ELF 32-bit LSB · Intel x86 · Linux</dd></div>
+          <div><dt>Linking</dt><dd>Dynamic · symbols retained</dd></div>
+          <div><dt>NX</dt><dd class="on">Enabled</dd></div>
+          <div><dt>Canary</dt><dd class="on">Present</dd></div>
+          <div><dt>RELRO</dt><dd>Partial</dd></div>
+          <div><dt>PIE</dt><dd>No</dd></div>
+        </dl>
+      </figure>
+
+      <h2 id="strings">From strings to hypotheses</h2>
+      <p>I used <code>strings</code> to identify possible user-facing prompts, imported library functions, and interesting execution paths. Strings are clues rather than proof: the presence of a function name or command-related string does not, by itself, establish exploitability. My next step was to check how those references were used in the actual control flow.</p>
+
+      <h2 id="ghidra">Mapping the program in Ghidra</h2>
+      <p>I loaded the executable into Ghidra and started at <code>main</code>, then followed the calls into the game's menu and combat routines. I mapped which functions accept user input, which ones modify program state, and where the program makes decisions about continuing or ending an interaction. Because the binary retains function symbols, I could organize the investigation around recognizable routines instead of starting entirely from unnamed addresses.</p>
+
+      <h2 id="evaluating">How I evaluated suspicious behavior</h2>
+      <p>I focused on the relationship between state transitions, memory ownership, and later uses of data. For each potentially interesting operation, I asked:</p>
+      <ul>
+        <li>What is the data type?</li>
+        <li>Who allocates or owns the object?</li>
+        <li>Which branches change its state?</li>
+        <li>Does a later operation assume an invariant that earlier code may have invalidated?</li>
+      </ul>
+      <p>I compared decompiled pseudocode against assembly whenever signedness, pointer arithmetic, or call behavior was ambiguous.</p>
+
+      <h2 id="low-level">Why low-level details matter</h2>
+      <p>This exercise reinforced that a C-like decompiler view can hide important distinctions. A narrow integer can behave differently from a wider one; signed and unsigned comparisons have different meanings; and an apparently simple structure access may depend on exact layout and lifetime. Rather than trusting a single decompiler expression, I learned to confirm the underlying instructions and reason about what the CPU actually reads or writes.</p>
+
+      <h2 id="memory-safety">General memory-safety lessons</h2>
+      <p>A useful habit in binary analysis is to trace allocation, mutation, release, and subsequent access as one connected lifecycle. Similarly, when reviewing arithmetic, track both the intended value range and the representation actually used in memory. These are general techniques for identifying classes of implementation mistakes; this article intentionally does not identify which observations, if any, form the solution to Dragon.</p>
+
+      <h2 id="workflow">My workflow going forward</h2>
+      <p>I would repeat this process in a structured order:</p>
+      <ol>
+        <li>Characterize the binary.</li>
+        <li>Inspect its external interfaces.</li>
+        <li>Build a high-level call graph.</li>
+        <li>Document state and ownership.</li>
+        <li>Verify suspicious decompiler output in assembly.</li>
+        <li>Test hypotheses in a debugger.</li>
+        <li>Keep separate notes for observations versus assumptions.</li>
+      </ol>
+      <p>This makes the investigation more reproducible without turning the public article into a walkthrough.</p>
+
+      <h2 id="closing">Closing</h2>
+      <p>The most valuable part of Dragon for me was practicing disciplined reverse engineering: following control flow, validating low-level semantics, and distinguishing a plausible hypothesis from something established by code. I am intentionally withholding challenge-specific findings, exploitation steps, addresses, and artifacts so others can investigate independently.</p>
+
+      <h2 id="publication-note">Publication note</h2>
+      <p>This is a spoiler-free learning reflection, not a solution or walkthrough. pwnable.kr asks participants to refrain from publishing solutions to challenges outside the Toddler's Bottle category, including Rookiss. Readers should consult the site's current rules before sharing challenge-specific material.</p>
     </div>
 
-    <h2 id="strings">From strings to hypotheses</h2>
-    <p>I used <code>strings</code> to identify possible user-facing prompts, imported library functions, and interesting execution paths. Strings are clues rather than proof: the presence of a function name or command-related string does not, by itself, establish exploitability. My next step was to check how those references were used in the actual control flow.</p>
-
-    <h2 id="ghidra">Mapping the program in Ghidra</h2>
-    <p>I loaded the executable into Ghidra and started at <code>main</code>, then followed the calls into the game's menu and combat routines. I mapped which functions accept user input, which ones modify program state, and where the program makes decisions about continuing or ending an interaction. Because the binary retains function symbols, I could organize the investigation around recognizable routines instead of starting entirely from unnamed addresses.</p>
-
-    <h2 id="evaluating">How I evaluated suspicious behavior</h2>
-    <p>I focused on the relationship between state transitions, memory ownership, and later uses of data. For each potentially interesting operation, I asked:</p>
-    <ul>
-      <li>What is the data type?</li>
-      <li>Who allocates or owns the object?</li>
-      <li>Which branches change its state?</li>
-      <li>Does a later operation assume an invariant that earlier code may have invalidated?</li>
-    </ul>
-    <p>I compared decompiled pseudocode against assembly whenever signedness, pointer arithmetic, or call behavior was ambiguous.</p>
-
-    <h2 id="low-level">Why low-level details matter</h2>
-    <p>This exercise reinforced that a C-like decompiler view can hide important distinctions. A narrow integer can behave differently from a wider one; signed and unsigned comparisons have different meanings; and an apparently simple structure access may depend on exact layout and lifetime. Rather than trusting a single decompiler expression, I learned to confirm the underlying instructions and reason about what the CPU actually reads or writes.</p>
-
-    <h2 id="memory-safety">General memory-safety lessons</h2>
-    <p>A useful habit in binary analysis is to trace allocation, mutation, release, and subsequent access as one connected lifecycle. Similarly, when reviewing arithmetic, track both the intended value range and the representation actually used in memory. These are general techniques for identifying classes of implementation mistakes; this article intentionally does not identify which observations, if any, form the solution to Dragon.</p>
-
-    <h2 id="workflow">My workflow going forward</h2>
-    <p>I would repeat this process in a structured order:</p>
-    <ol>
-      <li>Characterize the binary.</li>
-      <li>Inspect its external interfaces.</li>
-      <li>Build a high-level call graph.</li>
-      <li>Document state and ownership.</li>
-      <li>Verify suspicious decompiler output in assembly.</li>
-      <li>Test hypotheses in a debugger.</li>
-      <li>Keep separate notes for observations versus assumptions.</li>
-    </ol>
-    <p>This makes the investigation more reproducible without turning the public article into a walkthrough.</p>
-
-    <h2 id="closing">Closing</h2>
-    <p>The most valuable part of Dragon for me was practicing disciplined reverse engineering: following control flow, validating low-level semantics, and distinguishing a plausible hypothesis from something established by code. I am intentionally withholding challenge-specific findings, exploitation steps, addresses, and artifacts so others can investigate independently.</p>
-
-    <h2 id="publication-note">Publication note</h2>
-    <p>This is a spoiler-free learning reflection, not a solution or walkthrough. pwnable.kr asks participants to refrain from publishing solutions to challenges outside the Toddler's Bottle category, including Rookiss. Readers should consult the site's current rules before sharing challenge-specific material.</p>
-  </div>
-
-  <div class="article-foot">
-    <a class="btn btn-ghost" href="/research/">← All research</a>
-    <a class="btn btn-ghost" href="/research/dragon/Dragon_Writeup.pdf" download>Download PDF</a>
-  </div>
-</article>
+    <div class="article-foot">
+      <a class="btn" href="/research/"><svg class="icon i-back" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8h-11M7 3.5 2.5 8 7 12.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>All research</a>
+      <a class="btn" href="/research/dragon/Dragon_Writeup.pdf" download>Download PDF <svg class="icon i-down" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v11M3.5 9 8 13.5 12.5 9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+  </article>
 </main>
 
-<footer>
-  <div>© <span id="year">2026</span> David Milov <span class="hi">//</span> Red Team Ops</div>
-  <div>All tools for authorized use only · <span class="hi">ethical hacking</span></div>
-  <div><span class="hi">operator online</span> <span class="cursor" style="width:7px;"></span></div>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <p class="footer-name">David Milov</p>
+      <p class="footer-note">Offensive security and red teaming. Tools and research published here are for authorized use only.</p>
+    </div>
+    <nav class="footer-col" aria-label="Site">
+      <p class="footer-label">Site</p>
+      <ul>
+        <li><a href="/#projects">Work</a></li>
+        <li><a href="/research/">Research</a></li>
+        <li><a href="/translator">Learn Bukharian</a></li>
+        <li><a href="/#contact">Contact</a></li>
+      </ul>
+    </nav>
+    <div class="footer-col">
+      <p class="footer-label">Elsewhere</p>
+      <ul>
+        <li><a href="https://github.com/dcodes1" target="_blank" rel="noopener">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/in/davidgmilov/" target="_blank" rel="noopener">LinkedIn</a></li>
+      </ul>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span data-year>2026</span> David Milov</span>
+      <span data-clock="Asia/Jerusalem">Israel <time><span data-clock-h>--</span>:<span data-clock-m>--</span></time></span>
+      <button type="button" class="to-top" data-to-top>Back to top <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13.5v-11M3.5 7 8 2.5 12.5 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+  </div>
 </footer>
 
-<script src="/assets/nav.js"></script>
+<script src="/assets/site.js"></script>
 </body>
 </html>

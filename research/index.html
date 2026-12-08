@@ -1,71 +1,122 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#06080b">
-<meta name="color-scheme" content="dark">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Research · David Milov</title>
-<meta name="description" content="Write-ups and case studies on reverse engineering, binary exploitation, and offensive security by David Milov.">
+<meta name="description" content="Write-ups and case studies on reverse engineering, binary exploitation and offensive security by David Milov.">
+<meta name="author" content="David Milov">
 <link rel="canonical" href="https://davidmilov.com/research/">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#0c0c0d">
+<meta name="color-scheme" content="dark light">
+<script>
+  (function () {
+    var d = document.documentElement, t;
+    try { t = localStorage.getItem('theme'); } catch (e) {}
+    if (t !== 'light' && t !== 'dark') t = window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    d.setAttribute('data-theme', t);
+    d.className += ' js';
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute('content', t === 'light' ? '#f4f3ef' : '#0c0c0d');
+  })();
+</script>
+<link rel="preload" href="/assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="David Milov">
+<meta property="og:title" content="Research · David Milov">
+<meta property="og:description" content="Write-ups and case studies on reverse engineering and binary exploitation.">
+<meta property="og:url" content="https://davidmilov.com/research/">
+<meta property="og:image" content="https://davidmilov.com/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 
-<nav>
-  <a class="nav-logo" href="/">DAVID <span>//</span> SEC</a>
-  <ul class="nav-links" id="navLinks">
-    <li><a href="/translator">Buxori Translator</a></li>
-    <li><a href="/#projects">Projects</a></li>
-    <li><a href="/#skills">Skills</a></li>
-    <li><a href="/#certifications">Certs</a></li>
-    <li><a href="/research/" class="active" aria-current="page">Research</a></li>
-    <li><a href="/#about">Intel</a></li>
-    <li><a href="/#contact">Contact</a></li>
-  </ul>
-  <div class="nav-status">
-    <div class="status-dot"></div>
-    OPERATOR ONLINE
+<nav class="site-nav is-solid" aria-label="Main">
+  <div class="nav-inner">
+    <a class="nav-logo" href="/" aria-label="David Milov, home">
+      <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><rect class="lm-bg" width="32" height="32" rx="8"/><path class="lm-fg" stroke-width="2.6" stroke-linejoin="round" d="M9.5 9.5h4.2a6.5 6.5 0 0 1 0 13H9.5z"/><rect class="lm-dot" x="20.6" y="19.4" width="3.6" height="3.6" rx=".6"/></svg>
+      <span class="logo-text">David Milov</span>
+    </a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="/#projects"><span class="nav-num">01</span>Work</a></li>
+      <li><a href="/#skills"><span class="nav-num">02</span>Expertise</a></li>
+      <li><a href="/#certifications"><span class="nav-num">03</span>Credentials</a></li>
+      <li><a href="/#about"><span class="nav-num">04</span>About</a></li>
+      <li><a href="/research/" aria-current="page"><span class="nav-num">05</span>Research</a></li>
+      <li><a href="/#contact"><span class="nav-num">06</span>Contact</a></li>
+      <li class="nav-course"><a href="/translator"><span class="nav-num">07</span>Learn Bukharian</a></li>
+      <li class="nav-sheet-extra"><button type="button" class="sheet-theme" data-theme-toggle aria-label="Switch theme">Theme <span data-theme-label>Dark</span></button></li>
+    </ul>
+    <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch theme">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 3.75a8.25 8.25 0 0 1 0 16.5z" fill="currentColor"/></svg>
+    </button>
+    <a class="nav-cta" href="/translator">Learn Bukharian</a>
+    <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span></button>
   </div>
-  <a class="nav-cta" href="/translator">◆ Translator</a>
-  <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span></button>
 </nav>
 
-<main class="page">
-<section id="research">
-  <div class="section-header">
-    <span class="section-label">// RESEARCH</span>
-    <h1 class="section-title">Research</h1>
-    <div class="section-line"></div>
-  </div>
-  <p class="page-intro">Write-ups and case studies from reverse engineering and binary exploitation work. Challenge write-ups are spoiler-free and follow each platform's publishing rules.</p>
+<main id="main" class="page">
+  <header class="wrap page-head">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Research</span></nav>
+    <h1 class="page-title load" style="--d:.05s">Research</h1>
+    <p class="page-intro load" style="--d:.15s">Write-ups and case studies from reverse engineering and binary exploitation work. Challenge write-ups are spoiler-free and follow each platform's publishing rules.</p>
+  </header>
 
-  <div class="post-list">
-    <a class="post-card" href="/research/dragon/">
-      <div class="post-kicker"><span class="hi">pwnable.kr · Rookiss</span><span>RE case study</span><span>~3 min read</span></div>
-      <h3>Dragon — A Spoiler-Free Reverse-Engineering Case Study</h3>
-      <p>My workflow on a 32-bit Linux ELF challenge: recon with <code>file</code> and <code>checksec</code>, mapping control flow in Ghidra, verifying decompiler output against assembly, and the general memory-safety lessons I took away. No solution or flag.</p>
-      <div class="project-tags">
-        <span class="tag lang">Ghidra</span>
-        <span class="tag">Binary Exploitation</span>
-        <span class="tag">Linux ELF</span>
-        <span class="tag">x86</span>
-        <span class="tag">Memory Safety</span>
-      </div>
-    </a>
+  <div class="wrap">
+    <ol class="work-list post-list">
+      <li class="work-item load" style="--d:.25s" data-spotlight>
+        <span class="work-num" aria-hidden="true">01</span>
+        <div class="work-main">
+          <p class="work-kind">pwnable.kr · Rookiss · ~3 min read</p>
+          <h2 class="work-title"><a href="/research/dragon/"><span class="work-title-text">Dragon</span></a></h2>
+          <p class="work-desc">A spoiler-free reverse-engineering case study. My workflow on a 32-bit Linux ELF challenge: recon with <code>file</code> and <code>checksec</code>, mapping control flow in Ghidra, verifying decompiler output against assembly, and the general memory-safety lessons I took away. No solution or flag.</p>
+          <ul class="tags" aria-label="Topics"><li>Ghidra</li><li>Binary exploitation</li><li>Linux ELF</li><li>x86</li><li>Memory safety</li></ul>
+        </div>
+        <div class="work-side">
+          <span class="status is-done">Case study</span>
+          <span class="work-go" aria-hidden="true"><svg class="icon i-next" viewBox="0 0 16 16"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </div>
+      </li>
+    </ol>
   </div>
-</section>
 </main>
 
-<footer>
-  <div>© <span id="year">2026</span> David Milov <span class="hi">//</span> Red Team Ops</div>
-  <div>All tools for authorized use only · <span class="hi">ethical hacking</span></div>
-  <div><span class="hi">operator online</span> <span class="cursor" style="width:7px;"></span></div>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <p class="footer-name">David Milov</p>
+      <p class="footer-note">Offensive security and red teaming. Tools and research published here are for authorized use only.</p>
+    </div>
+    <nav class="footer-col" aria-label="Site">
+      <p class="footer-label">Site</p>
+      <ul>
+        <li><a href="/#projects">Work</a></li>
+        <li><a href="/research/">Research</a></li>
+        <li><a href="/translator">Learn Bukharian</a></li>
+        <li><a href="/#contact">Contact</a></li>
+      </ul>
+    </nav>
+    <div class="footer-col">
+      <p class="footer-label">Elsewhere</p>
+      <ul>
+        <li><a href="https://github.com/dcodes1" target="_blank" rel="noopener">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/in/davidgmilov/" target="_blank" rel="noopener">LinkedIn</a></li>
+      </ul>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span data-year>2026</span> David Milov</span>
+      <span data-clock="Asia/Jerusalem">Israel <time><span data-clock-h>--</span>:<span data-clock-m>--</span></time></span>
+      <button type="button" class="to-top" data-to-top>Back to top <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13.5v-11M3.5 7 8 2.5 12.5 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+  </div>
 </footer>
 
-<script src="/assets/nav.js"></script>
+<script src="/assets/site.js"></script>
 </body>
 </html>

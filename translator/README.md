@@ -10,7 +10,7 @@
 > The lesson page is not generated from the book. Its Buxori was checked against `bukhori.tsv`: 3,107 of
 > 3,141 strings are printed there; the other 34 are its own practice sentences (for example
 > `Man ba bozor merum.`), built from book words but not printed in the book. It speaks with the browser's
-> Persian voice, which it says is approximate. It makes no network requests and stores progress and saved
+> Persian voice, which it says is approximate. It makes no requests to other sites (it loads only this site's own fonts) and stores progress and saved
 > words in this browser only (`tests/learn.test.ts`, `tests/e2e/site.e2e.mjs`).
 
 

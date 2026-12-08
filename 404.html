@@ -1,30 +1,46 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Redirecting…</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Page not found · David Milov</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0c0c0d">
+<meta name="color-scheme" content="dark light">
 <!--
-  GitHub Pages single-page-app fallback.
-  Unknown paths (e.g. /translator) are served this file. We remember the
-  requested path and bounce to "/", where the in-page router restores it.
-  This makes direct visits and shared links to /translator work in production.
+  GitHub Pages serves this file for any path that does not exist.
+  /translator is a view of the single-page home: remember the requested path and
+  bounce to "/", where the router restores it (direct visits and shared links).
+  Anything else gets a real "not found" page.
 -->
 <script>
   (function () {
-    try { sessionStorage.setItem("spa-redirect", location.pathname + location.search + location.hash); }
-    catch (e) {}
-    location.replace("/");
+    var path = location.pathname.replace(/\/+$/, '');
+    if (path === '/translator') {
+      try { sessionStorage.setItem('spa-redirect', location.pathname + location.search + location.hash); } catch (e) {}
+      document.documentElement.style.visibility = 'hidden';
+      location.replace('/');
+      return;
+    }
+    var d = document.documentElement, t;
+    try { t = localStorage.getItem('theme'); } catch (e) {}
+    if (t !== 'light' && t !== 'dark') t = window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    d.setAttribute('data-theme', t);
+    d.className += ' js';
   })();
 </script>
-<meta http-equiv="refresh" content="0; url=/">
-<style>
-  html, body { background: #06080b; color: #22d38a; margin: 0; height: 100%; }
-  .m { font-family: 'Share Tech Mono', monospace; font-size: 14px;
-       display: flex; align-items: center; justify-content: center; height: 100%; }
-</style>
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 </head>
 <body>
-  <div class="m">Redirecting… if you are not redirected, <a href="/" style="color:#22d38a;">return to the portfolio</a>.</div>
+<main class="notfound">
+  <div>
+    <p class="notfound-code">404</p>
+    <h1>Page not found</h1>
+    <p>Nothing lives at this address. It may have moved, or the link has a typo.</p>
+    <a class="btn btn-primary" href="/"><svg class="icon i-back" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8h-11M7 3.5 2.5 8 7 12.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Back to the homepage</a>
+  </div>
+</main>
 </body>
 </html>
