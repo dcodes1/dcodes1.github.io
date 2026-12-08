@@ -171,11 +171,33 @@ try {
   ok('learn: saved word counted on My Words', (await learnFrame.locator('#wbadge').textContent()) === '1');
   await learnFrame.locator('nav button[data-v="words"]').click();
   ok('learn: My Words lists it', (await learnFrame.locator('#mw-grid .w').count()) === 1 && /Sholüm/.test(await learnFrame.locator('#mw-grid .w').first().textContent()));
+  // spaced repetition (translator/learn/srs.js): two cards per word, Anki-style scheduling
+  ok('srs: the new word is marked new and one card is ready', /new/.test(await learnFrame.locator('#mw-grid .due').textContent()) && /Study 1 card/.test(await learnFrame.locator('#mw-practice').textContent()));
   await learnFrame.locator('#mw-practice').click();
+  ok('srs: a new word is first shown Buxori → English', /Buxori → English/.test(await learnFrame.locator('#pfc .dir').textContent()) && /Sholüm/.test(await learnFrame.locator('#pfc .q').textContent()));
+  ok('srs: rating buttons stay hidden until the answer is shown', await learnFrame.locator('#pr-row').evaluate((e) => getComputedStyle(e).visibility) === 'hidden');
   await learnFrame.locator('#pfc').click();
-  ok('learn: flashcard flips', await learnFrame.locator('#pfc.flip').count() === 1);
-  await learnFrame.locator('#pr-g').click();
+  ok('learn: flashcard flips', await learnFrame.locator('#pfc.flip').count() === 1 && await learnFrame.locator('#pr-row').evaluate((e) => getComputedStyle(e).visibility) === 'visible');
+  const btnText = await learnFrame.locator('#pr-row button').allTextContents();
+  ok('srs: four buttons with Anki’s intervals for a new card (1m, 6m, 10m, 4d)', JSON.stringify(btnText) === JSON.stringify(['Again1m', 'Hard6m', 'Good10m', 'Easy4d']), btnText);
+  await learnFrame.locator('#pr-row button[data-r="3"]').click();      // Good → 10-minute step
+  const srs1 = JSON.parse((await lsGet('bkh_srs_v1')) || '{}').cards?.['sholüm|r'];
+  ok('srs: Good on a new card moves it to the 10-minute learning step', srs1?.state === 'learn' && srs1?.step === 1 && Math.abs(srs1.due - srs1.last - 600000) < 1000, srs1);
+  ok('srs: a learning card due within 20 minutes is shown again (learn-ahead)', /Sholüm/.test(await learnFrame.locator('#pfc .q').textContent()));
+  await learnFrame.locator('#pfc .q').click({ trial: true }); await page.keyboard.press('Space');     // space: show answer
+  ok('srs: space shows the answer', await learnFrame.locator('#pfc.flip').count() === 1);
+  ok('srs: the second step offers a 1-day review on Good', /Good1d/.test((await learnFrame.locator('#pr-row').textContent()).replace(/\s/g, '')));
+  await page.keyboard.press('3');                                         // 3: Good
+  const srs2 = JSON.parse((await lsGet('bkh_srs_v1')) || '{}').cards;
+  ok('srs: Good again graduates it to a 1-day review; the English → Buxori card is still new', srs2['sholüm|r'].state === 'review' && srs2['sholüm|r'].ivl === 1 && srs2['sholüm|p'].state === 'new', srs2);
+  ok('srs: the other direction waits until tomorrow, so the session ends', /All caught up/.test(await learnFrame.locator('#words').textContent()) && /Next card due in/.test(await learnFrame.locator('#words').textContent()));
+  await learnFrame.locator('#pr-again').click();                          // Practice anyway: both cards, no scheduling
+  ok('srs: practice-anyway shows both cards and says the schedule is unchanged', /1 \/ 2/.test(await learnFrame.locator('.srs-counts').textContent()) && /schedule unchanged/.test(await learnFrame.locator('.srs-counts').textContent()));
+  for (let i = 0; i < 2; i++) { await learnFrame.locator('#pfc').click(); await learnFrame.locator('#pr-row button[data-r="3"]').click(); }
   ok('learn: practice finishes', /Practice complete/.test(await learnFrame.locator('#words').textContent()));
+  ok('srs: practice-anyway left the schedule alone', JSON.stringify(JSON.parse(await lsGet('bkh_srs_v1')).cards) === JSON.stringify(srs2));
+  await learnFrame.locator('#pr-back').click();
+  ok('srs: the word list shows when it is next due', /next review in|other direction still new/.test(await learnFrame.locator('#mw-grid .due').textContent()), await learnFrame.locator('#mw-grid .due').textContent());
   // reload: everything persists
   await lf.evaluate(() => location.reload());
   await learnFrame.locator('h1').waitFor();
@@ -292,7 +314,7 @@ try {
   const cached = await op.evaluate(async () => {
     await navigator.serviceWorker.ready;
     for (let i = 0; i < 100; i++) {
-      const keys = (await (await caches.open('site-v2')).keys()).map((r) => new URL(r.url).pathname);
+      const keys = (await (await caches.open('site-v3')).keys()).map((r) => new URL(r.url).pathname);
       if (keys.includes('/translator/learn/') && keys.includes('/index.html')) return keys;
       await new Promise((r) => setTimeout(r, 100));
     }

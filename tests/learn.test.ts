@@ -9,6 +9,7 @@ import { describe, expect, test } from 'vitest';
 import { canonicalKey, foldTsvStress } from '../src/lib/normalizer.ts';
 
 const html = readFileSync(new URL('../translator/learn/index.html', import.meta.url), 'utf8');
+const srsJs = readFileSync(new URL('../translator/learn/srs.js', import.meta.url), 'utf8');
 const grab = (name: string) => JSON.parse(html.match(new RegExp(`const ${name} = (.*);\\n`))![1]!);
 const PATH = grab('PATH') as { lessons: { id: string; level: string; title: string; goal: string; steps: any[] }[] };
 const CURRIC = grab('CURRIC') as { units: any[] };
@@ -63,10 +64,12 @@ describe('against the lesson book', () => {
 
 describe('no external services', () => {
   test('no network calls, no remote hosts, no dynamic code', () => {
-    expect(html).not.toMatch(/fetch\(|XMLHttpRequest|WebSocket|sendBeacon|importScripts|eval\(|new Function/);
+    for (const src of [html, srsJs]) expect(src).not.toMatch(/fetch\(|XMLHttpRequest|WebSocket|sendBeacon|importScripts|eval\(|new Function/);
+    expect(srsJs).not.toMatch(/https?:\/\/|localStorage\./);   // the scheduler only does maths; the page stores
+    expect([...html.matchAll(/<script src="([^"]+)"/g)].map((m) => m[1])).toEqual(['srs.js']);   // only its own scheduler
     expect(html.match(/https?:\/\/[^\s"'<>)]+/g)?.filter((u) => !u.startsWith('http://www.w3.org')) ?? []).toEqual([]);
   });
   test('it keeps its data in this browser only, under its own keys', () => {
-    expect([...html.matchAll(/localStorage\.(?:get|set)Item\(([A-Z_]+)/g)].map((m) => m[1]).sort()).toEqual(['LS_PROG', 'LS_WORDS', 'LS_PROG', 'LS_WORDS'].sort());
+    expect([...html.matchAll(/localStorage\.(?:get|set)Item\(([A-Z_]+)/g)].map((m) => m[1]).sort()).toEqual(['LS_PROG', 'LS_WORDS', 'LS_SRS', 'LS_PROG', 'LS_WORDS', 'LS_SRS'].sort());
   });
 });

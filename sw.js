@@ -2,16 +2,16 @@
  * Offline support for davidmilov.com. After one visit the portfolio and the lesson page
  * served at /translator work without a network connection.
  *
- *  - install:   caches the page shell and the lesson page (/translator/learn/)
+ *  - install:   caches the page shell and the lesson page (/translator/learn/ and its srs.js)
  *  - everything else on this site: network first, so updates arrive as soon as you are
  *               online, with the cached copy as the offline fallback
  *  - /translator offline: served from the cached index.html (the router reads the URL)
  *
- * Only same-origin GET requests are handled. The lesson page makes no requests of its own.
+ * Only same-origin GET requests are handled. The lesson page requests only its own srs.js.
  * (The English ⇄ Buxori app in translator/app/ is not loaded for now, so it is not cached.)
  */
-const CACHE = 'site-v2';      // bumped: drops the cached translator app from earlier visits
-const SHELL = ['/', '/index.html', '/assets/site.css', '/assets/nav.js', '/assets/email-gate.js', '/translator/learn/', '/translator/learn/index.html'];
+const CACHE = 'site-v3';      // bumped: adds the lesson page's scheduler (srs.js)
+const SHELL = ['/', '/index.html', '/assets/site.css', '/assets/nav.js', '/assets/email-gate.js', '/translator/learn/', '/translator/learn/index.html', '/translator/learn/srs.js'];
 
 async function precache() {
   const cache = await caches.open(CACHE);
