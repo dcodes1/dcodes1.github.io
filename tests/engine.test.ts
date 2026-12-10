@@ -117,7 +117,7 @@ describe('everyday English (typed casually)', () => {
     ['She is very beautiful', 'Ü bisyor xushrü'],
     ['a very big house', 'xoni bisyor kalon'],
     ["It's very cold!!!", 'Bisyor xunuk'],
-    ["I'm at home", 'Man ba xona'],
+    ["I'm at home", 'Man ba xona hastam'],
   ])('%s → %s', (en, bux) => expect(out(en)).toBe(bux));
 
   test('"whats your name" uses the printed (sing.) and (polite) rows', () => {
@@ -296,11 +296,38 @@ describe('“to be” with a place (here / there / at home)', () => {
     expect(T('He is not here').text).toBe('Ü insun nest');
     expect(T('He is here').tier).toBe('high');
   });
+  test('every 3rd-singular subject drops “is”, as the source does (Ü kücha xandon, xona zindon)', () => {
+    for (const [en, bux] of [['He is here', 'Ü insun'], ['He is there', 'Ü unsun'], ['The doctor is here', 'Düxtur insun'],
+      ['The book is here', 'Kitov insun'], ['She is at home', 'Ü ba xona'], ['Is he here?', 'Ü insun?']]) {
+      const r = T(en!);
+      expect(r.status, en).toBe('grammar');
+      expect(r.text, en).toBe(bux);
+    }
+  });
+  test('other persons keep the full copula hast + ending after the place, never dropped', () => {
+    // the person ending is never dropped for I / you / we / they: Man düxturam (2789), düxtur hastand (1088);
+    // the full forms are all printed in the "want" table (2845-2851)
+    expect(T('I am here').text).toBe('Man insun hastam');
+    expect(T('You are here').variants.map((v) => v.text)).toEqual(['Tu insun hasti', 'Shumo insun hasted']);
+    expect(T('You are here (pl.)').text).toBe('Shumo insun hasteton');
+    expect(T('We are here').text).toBe('Mo insun hastem');
+    expect(T('They are here').text).toBe('Inho insun hastand');
+    expect(T('I am at home').text).toBe('Man ba xona hastam');
+    expect(T('Are you here?').variants.map((v) => v.text)).toEqual(['Tu insun hasti?', 'Shumo insun hasted?']);
+    expect(T('I am not here').text).toBe('Man insun nestam');   // negative unchanged
+  });
   test('“I am / you are” + place has no printed example, so it is flagged, not high', () => {
     const r = T('I am here');
-    expect(r.text).toBe('Man insun');
     expect(r.steps.some((s) => s.weak)).toBe(true);
     expect(r.tier).toBe('medium');
+    expect(r.rows).toEqual(expect.arrayContaining([2787, 2789, 2845]));
+  });
+  test('the full copula is only used where the source prints that exact word', () => {
+    // with the "want" table and every other hastam removed, "I am here" is not built
+    const ix = structuredClone(index);
+    for (const [id, e] of Object.entries(ix.examples)) if (/\bhastam\b/i.test(e.bux)) delete ix.examples[id as keyof typeof ix.examples];
+    const r = new Engine(ix).translate('I am here');
+    expect(r.status).toBe('none');
   });
   test('the past of “to be” is never dropped', () => {      // used to give the present: "Ü ba xona"
     expect(T('He was at home').text).toBe('Ü ba xona budak');

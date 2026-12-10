@@ -946,7 +946,7 @@ is at a place	The uncle is at the party.	Taghoyi ba tüy	medium
 is at a place	The bride is at the party.	Kalo ba tüy	medium			
 is at a place	Our father is at the table.	Padaramo ba kantür	medium			
 is at a place	He is at the table.	Ü ba kantür	high			
-is at a place	They are at the kitchen.	Inho ba oshxona	high			
+is at a place	They are at the kitchen.	Inho ba oshxona hastand	medium			
 is at a place	My brother is at the market.	Barodaram ba bozor	fallback			
 is at a place	Our friend is at the party.	Hoveri mo ba tüy	medium			
 is at a place	She is at the table.	Ü ba kantür	high			
@@ -968,7 +968,7 @@ is at a place	My sister is at the table.	Xoharam ba kantür	fallback
 is at a place	My younger sister is at the party.	Xoharam ba tüy	low			
 is at a place	My bride is at the synagogue.	Kalom ba kaneso	medium			
 is at a place	Our father is at the home.	Padaramo ba xona	medium			
-is at a place	They are at the party.	Inho ba tüy	high			
+is at a place	They are at the party.	Inho ba tüy hastand	medium			
 is at a place	My friend is at the house.	Hoveri man ba xona	medium			
 is at a place	Our wife is at the wedding.	Zanamo ba tüy	medium			
 is at a place	The older brother is at the garden.	Aka ba bogh	low			
@@ -978,12 +978,12 @@ is at a place	The daughter is at the party.	Duxtar ba tüy	fallback
 is at a place	The groom is at the table.	Hoton ba kantür	low			
 is at a place	My friend is at the home.	Hoveri man ba xona	medium			
 is at a place	My aunt is at the house.	'amim ba xona	medium			
-is at a place	You are at the table.	Tu ba kantür	medium			
+is at a place	You are at the table.	Tu ba kantür hasti	medium			
 is at a place	The teacher is at the house.	Xalfa ba xona	medium			
 is at a place	My wife is at the table.	Zanam ba kantür	medium			
 is at a place	Our younger sister is at the house.	Xoharamo ba xona	low			
 is at a place	The mother is at the garden.	Modar ba bogh	medium			
-is at a place	We are at the party.	Mo ba tüy	medium			
+is at a place	We are at the party.	Mo ba tüy hastem	medium			
 is at a place	Our wife is at the party.	Zanamo ba tüy	medium			
 is at a place	The mother is at the wedding.	Modar ba tüy	medium			
 is at a place	The grandfather is at the kitchen.	Bovo ba oshxona	medium			
@@ -1025,10 +1025,10 @@ is at a place	The friend is at the garden.	Hover ba bogh	medium
 is at a place	Our son is at the party.	Pisaramo ba tüy	medium			
 is at a place	The uncle is at the market.	Taghoyi ba bozor	fallback			
 is at a place	My sister is at the home.	Xoharam ba xona	fallback			
-is at a place	They are at the garden.	Inho ba bogh	high			
+is at a place	They are at the garden.	Inho ba bogh hastand	medium			
 is at a place	My teacher is at the home.	Xalfim ba xona	medium			
 is at a place	Our grandfather is at the house.	Bovomo ba xona	medium			
-is at a place	You are at the home.	Tu ba xona	medium			
+is at a place	You are at the home.	Tu ba xona hasti	medium			
 is at a place	The friend is at the home.	Hover ba xona	medium			
 is at a place	The guest is at the party.	Mehmon ba tüy	medium			
 is at a place	Our husband is at the home.	Shümo ba xona	medium			
@@ -1046,7 +1046,7 @@ is at a place	The friend is at the house.	Hover ba xona	medium
 is at a place	Our baby is at the table.	Chaqaloqamo ba kantür	medium			
 is at a place	My neighbor is at the synagogue.	Hamsoyim ba kaneso	medium			
 is at a place	My baby is at the kitchen.	Chaqaloqam ba oshxona	medium			
-is at a place	I am at the kitchen.	Man ba oshxona	medium			
+is at a place	I am at the kitchen.	Man ba oshxona hastam	medium			
 is at a place	The son is at the kitchen.	Pisar ba oshxona	medium			
 is at a place	Our younger sister is at the home.	Xoharamo ba xona	low			
 is at a place	My daughter is at the party.	Duxtaram ba tüy	fallback			
@@ -1072,7 +1072,7 @@ is here	My daughter is here.	Duxtaram insun	fallback
 is here	The son is here.	Pisar insun	medium			
 is here	Our neighbor is here.	Hamsoyimo insun	medium			
 is here	Our aunt is here.	Tüti mo insun	medium			
-is here	We are here.	Mo insun	medium			
+is here	We are here.	Mo insun hastem	medium			
 is here	The wife is here.	Zan insun	medium			
 is here	My son is here.	Pisaram insun	medium			
 is here	My guest is here.	Mehmonam insun	medium			
@@ -1086,14 +1086,14 @@ is here	My groom is here.	Hotonam insun	low
 is here	Our older brother is here.	Akimo insun	low			
 is here	Our child is here.	Bachimo insun	fallback			
 is here	My baby is here.	Chaqaloqam insun	medium			
-is here	I am here.	Man insun	medium			
+is here	I am here.	Man insun hastam	medium			
 is here	The groom is here.	Hoton insun	low			
 is here	My younger sister is here.	Xoharam insun	low			
 is here	My older brother is here.	Akim insun	low			
 is here	Our uncle is here.	Taghoyimo insun	medium			
 is here	Our younger sister is here.	Xoharamo insun	low			
 is here	She is here.	Ü insun	high			
-is here	You are here.	Tu insun	medium			
+is here	You are here.	Tu insun hasti	medium			
 is here	Our bride is here.	Kalomo insun	medium			
 is here	The baby is here.	Chaqaloq insun	medium			
 is here	My grandmother is here.	Bivim insun	medium			
@@ -1123,7 +1123,7 @@ is here	Our husband is here.	Shümo insun	medium
 is here	The aunt is here.	'ama insun	medium			
 is here	The older brother is here.	Aka insun	low			
 is here	Our baby is here.	Chaqaloqamo insun	medium			
-is here	They are here.	Inho insun	high			
+is here	They are here.	Inho insun hastand	medium			
 is here	My brother is here.	Barodaram insun	medium			
 possessive	my groom	hotonam	medium			
 possessive	her neighbor	hamsoyesh	high			

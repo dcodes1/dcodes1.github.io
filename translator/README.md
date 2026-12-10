@@ -96,9 +96,10 @@ Main design points:
   result says which. Relative clauses ("the man who came …") are declined in this
   direction. Joined sentences are capped at medium confidence: none are in the
   held-out set.
-- **"To be" with a place.** "He is here" → `Ü insun`; the past is never dropped
-  ("He was at home" → `Ü ba xona budak`). "I am / you are" + place has no printed
-  example and is flagged.
+- **"To be" with a place.** "He is here" → `Ü insun` ("is" left out, as the source
+  does); other persons keep the full copula: "I am here" → `Man insun hastam`. The past
+  is never dropped ("He was at home" → `Ü ba xona budak`). "I am / you are" + place has
+  no printed example and is flagged.
 - **Function words** come from the index, never from a hard-coded Buxori list.
   The legacy engine's hard-coded tables produced `charo` and `baroi ki`, which
   are not in the source; the TSV has `Chuva?` and `Azbaski`.

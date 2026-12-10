@@ -4,8 +4,8 @@
   "sentences": 1819,
   "answered": 1773,
   "tiers": {
-    "high": 336,
-    "medium": 464,
+    "high": 332,
+    "medium": 468,
     "low": 973
   },
   "usedFallback": 267,
@@ -83,8 +83,8 @@
     "is at a place": {
       "n": 109,
       "answered": 109,
-      "high": 7,
-      "medium": 75,
+      "high": 4,
+      "medium": 78,
       "low": 27,
       "fallback": 16,
       "failed": 0
@@ -92,8 +92,8 @@
     "is here": {
       "n": 75,
       "answered": 75,
-      "high": 3,
-      "medium": 54,
+      "high": 2,
+      "medium": 55,
       "low": 18,
       "fallback": 9,
       "failed": 0

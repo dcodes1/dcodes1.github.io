@@ -139,6 +139,37 @@ The new engine takes every function word from the index, never from a table of B
   - ח, ך, כֿ, ו, י and final ה are mapped by their usual Judeo-Persian values. These are **not verified** against a Bukharian primer.
   - Hebrew input is therefore only used at the lowest ("skeleton") match tier and is always labelled.
 
+## 13. "To be" with a place: "He is here", "I am here" (Medium)
+
+The source prints no sentence of the form "<subject> is/am/are here/there/at home". What it does print:
+
+- **Word order: the place comes before the copula or verb.** `Man haminsun istam` "I stay here"
+  (row 2624, the verb istodan), `Ba esaton hast?` "Do you remember?" (2779, a place phrase + `hast`),
+  `Sihat-salomat hasted?` (359, a predicate + the full copula).
+- **"is" (`hast`) is left out in conversation** (rows 531–532: "pronounced e, or left out entirely"),
+  also after a place: `Ü kücha xandon, xona zindon` "He is nice on the street, but a despot at home"
+  (3364), `Raftan ba dasti xud` "Leaving is in your hand" (449). Questions put the question word last:
+  `Düxtur kujo?`.
+- **Other persons keep the copula.** "In the 3rd person only, hast can be shortened to the suffix -e"
+  (2787). 1st and 2nd person always carry `-am` / `-i` or the full form `hast` + ending
+  (`Man düxturam`, full form `man düxtur hastam`, 2788–2790). The 3rd plural keeps it too
+  (`düxtur hastand` 1088, `Hameshon naghzan` 1308). No 1st or 2nd person sentence drops it.
+- **The full forms are printed for every person:** `hastam`, `hasti`, `hasted`, `hasteton`, `hastem`,
+  `hastand` (the "want" table, rows 2845–2851).
+- **Applied.**
+  - 3rd singular: `hast` is left out. "He is here" → `Ü insun`, "The book is here" → `Kitov insun`.
+  - Other persons: the full copula follows the place. "I am here" → `Man insun hastam`,
+    "You are here" → `Tu insun hasti` / `Shumo insun hasted`, "They are here" → `Inho insun hastand`.
+    The suffix (`insunam`) is not used: the source attaches it only to nouns, adjectives and
+    participles, never to a place word. These results are flagged (medium tier) because no such
+    sentence is printed. The engine looks the full form up in the printed examples and builds nothing
+    if that exact word is not there.
+  - Before this change "I am here" gave `Man insun`, dropping the person ending, which the source
+    never does outside the 3rd person.
+  - The negative (`Man insun nestam`) and the past (`Ü ba xona budak`) were already built and are unchanged.
+- **Not changed:** "Where are you?" still gives `Tu kujo?` (question word last, copula left out). The
+  source prints no "where are you" sentence either way.
+
 ## Blocked: needs the printed source or a speaker
 
 - **204 excluded rows:**

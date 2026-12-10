@@ -613,13 +613,25 @@ export class Grammar {
       } else if (negative) {
         const cop = this.morph.copula('', subjPn, true);
         verbText = cop.text.trim(); steps.push(...cop.steps);
+      } else if (subjPn === '3sg' || subjPn === '3resp' || whText) {
+        // Only "is" (hast) is left out in conversation (rows 531-532: "pronounced e, or left out
+        // entirely"); a place is a predicate like any other: "Ü kücha xandon, xona zindon" (3364),
+        // "Raftan ba dasti xud" (449). Questions keep the question word last: Düxtur kujo?
+        steps.push({ text: '“is” (hast) of location is left out in conversation, as the source does (“Ü kücha xandon, xona zindon”).', rows: [531, 532, 3364] });
       } else {
-        // The source says hast ("is") is left out in conversation and shows it for the 3rd
-        // person. For "I am / you are" + a place it prints no example, so that is marked weak.
-        const third = subjPn === '3sg' || subjPn === '3pl' || subjPn === '3resp' || !!whText;
-        steps.push(third
-          ? { text: '“to be” of location is left out in conversation (e.g. “Sev boli kantür”).' }
-          : { text: '“to be” of location is left out, as the source does for “is”. It prints no “I am / you are” + place sentence, so this form is not confirmed.', weak: true });
+        // Every other person keeps the copula: in the 3rd person only can hast shrink to -e (row 2787);
+        // 1st/2nd person carry -am / -i or the full form hast + ending (2788-2790), and the 3rd
+        // plural is printed with it too ("düxtur hastand" 1088, "Hameshon naghzan" 1308). The
+        // suffix is printed only on nouns, adjectives and participles, never on a place word, so
+        // the full form is used: it stands as a word after its predicate, also after a phrase
+        // ("Sihat-salomat hasted?" 359, "Ba esaton hast?" 2779). No "I am / you are" + place
+        // sentence is printed, so the result is flagged. All persons are printed in the "want"
+        // table (2845-2851); a full form the source does not print is never built.
+        const full = this.printedFullCopula(subjPn);
+        if (!full) return null;
+        verbText = full.form;
+        steps.push({ text: `“to be” after a place: the full copula ${full.form} follows it (hast + ending, printed in “${full.example}”). The source prints no sentence of this person with a place, so this is not confirmed.`, rows: [2787, 2788, 2789, 2790, ...full.rows], weak: true });
+        evidence.push('derived');
       }
     } else if (!whText) {
       return null;
@@ -647,6 +659,19 @@ export class Grammar {
     if (!verb && !isCopula && !haveMain) conf *= 0.7;
     void progressive;
     return { text, steps, evidence, confidence: Math.round(conf * 100) / 100, unknown: [...new Set(unknown)], names };
+  }
+
+  /**
+   * The full copula hast + personal ending (hastam, hasti, hasted, hastem, hastand), returned only
+   * if the source prints that exact word in an example, with the rows that print it.
+   */
+  private printedFullCopula(pn: PersonNumber): { form: string; rows: number[]; example: string } | null {
+    const form = pn === '3pl' ? 'hastand' : this.morph.copula('hast', pn, false).text;
+    const word = new RegExp(`(^|[^\\p{L}'])${form}($|[^\\p{L}'])`, 'iu');
+    const hits = Object.values(this.lex.index.examples).filter((e) => word.test(e.bux));
+    if (!hits.length) return null;
+    hits.sort((a, b) => a.source.row - b.source.row);
+    return { form, rows: hits.map((e) => e.source.row), example: hits[0]!.bux };
   }
 
   /** Verb word(s) of a root with the auxiliary or the root itself split out. */
