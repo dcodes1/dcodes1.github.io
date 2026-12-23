@@ -1,7 +1,7 @@
 /*
  * The lesson page served at /translator (translator/learn/index.html, "Learn Bukharian by
  * Speaking"). It is a self-contained page supplied by the site owner, not generated from the
- * lesson book, so these tests check what can be checked: its data is well formed, almost all of
+ * lesson book, so these tests check what can be checked: its data is well formed, all of
  * its Buxori is printed in the book, and it makes no network calls.
  */
 import { readFileSync } from 'node:fs';
@@ -52,13 +52,47 @@ describe('against the lesson book', () => {
     for (const d of u.dialogues ?? []) for (const ln of d.lines ?? []) items.push(ln.bu ?? '');
   }
   const notInBook = items.map((x) => [x, key(x)] as const).filter(([, k]) => k && !forms.has(k) && !text.some((t) => t.includes(' ' + k + ' '))).map(([x]) => x);
-  test('about 99% of its Buxori is printed in the book (3,141 strings checked)', () => {
+  test('every Buxori string is printed in the book (.tsv)', () => {
     expect(items.length).toBeGreaterThan(3000);
-    expect(notInBook.length / items.length).toBeLessThan(0.015);
+    expect(notInBook).toEqual([]);
   });
-  test('the remainder is only the page’s own practice sentences, built from book words', () => {
-    expect(notInBook.length).toBeLessThanOrEqual(40);       // ratchet: a new unprinted string should be looked at, not waved through
-    for (const x of notInBook) expect(x.split(/\s+/).length, x).toBeLessThanOrEqual(8);
+
+  // English, compared without case, punctuation or bracketed remarks.
+  const eng = (s: string) => s.toLowerCase().replace(/\([^)]*\)/g, ' ').replace(/[’']/g, "'").replace(/[^a-z0-9'/-]+/g, ' ').trim();
+  const steps = PATH.lessons.flatMap((l) => l.steps.map((s) => ({ ...s, lesson: l.id })));
+  // The book prints these two only inside sentences, so their English comes from the sentence.
+  const EXCERPTS_WITH_OWN_GLOSS = ['zavoni buxori', 'kay-ki'];
+  test('every lesson line has the English the book gives it', () => {
+    const wrong: string[] = [];
+    for (const s of steps) {
+      if (!s.bu || EXCERPTS_WITH_OWN_GLOSS.includes(s.bu)) continue;
+      const en = eng(s.t === 'check' ? s.en.match(/“(.*)”/)![1] : s.en), k = key(s.bu);
+      const cited = rows.filter((r) => [r[5], r[6], r[7]].some((c) => (' ' + key(c ?? '') + ' ').includes(' ' + k + ' ')));
+      if (!cited.some((r) => (' ' + eng(r[4] ?? '') + ' ').includes(' ' + en + ' '))) wrong.push(`${s.lesson}: ${s.bu} = ${s.en} | book: ${cited.slice(0, 4).map((r) => r[4]).join(' // ')}`);
+    }
+    expect(wrong).toEqual([]);
+  });
+  test('every tappable word and every form quoted in a note is printed in the book', () => {
+    const missing: string[] = [];
+    const printed = (x: string) => { const k = key(x); return !k || forms.has(k) || text.some((t) => t.includes(' ' + k + ' ')); };
+    for (const s of steps) {
+      for (const t of s.tokens) if (t[1] && !printed(t[0])) missing.push(`${s.lesson}: ${t[0]}`);
+      for (const m of (s.note?.body ?? '').matchAll(/<i>(.*?)<\/i>/g)) { const f = m[1].replace(/<\/?b>/g, '').replace(/…/g, ''); if (!['do', 'after', 'past'].includes(f) && !printed(f)) missing.push(`${s.lesson} note: ${f}`); }
+    }
+    expect(missing).toEqual([]);
+  });
+  test('the words of a step are the step (tokens spell out the line)', () => {
+    for (const s of steps) expect(key(s.tokens.map((t: string[]) => t[0]).join(' ')), s.bu).toBe(key(s.bu));
+  });
+  test('Explore matches the book field by field', () => {
+    const f = (r: (string | undefined)[]) => r.map((x) => (x ?? '').trim()).join('\t');
+    const have = new Set(rows.map((r) => f([r[4], r[5], r[6], r[7], r[9]]))), rules = new Set(rows.filter((r) => r[2] === 'grammar').map((r) => r[9]));
+    const bad: string[] = [];
+    for (const u of CURRIC.units) {
+      for (const v of [...u.vocab, ...u.phrases, ...u.examples, ...u.dialogues]) if (!have.has(f([v.en, v.written, v.spoken, v.alt, v.note]))) bad.push(v.bu);
+      for (const g of u.grammar) if (!rules.has(g.rule)) bad.push(g.topic);
+    }
+    expect(bad).toEqual([]);
   });
 });
 

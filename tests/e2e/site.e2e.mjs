@@ -166,7 +166,7 @@ try {
   // saving a word
   await learnFrame.locator('.lesson-row').first().click();
   await learnFrame.locator('.tok').first().click();
-  ok('learn: tapping a word shows its meaning and offers to save it', /Sholüm/.test(await learnFrame.locator('.word-pop').textContent()) && /hello, peace/.test(await learnFrame.locator('.word-pop .g').textContent()) && (await learnFrame.getByText('+ Save word').count()) === 1);
+  ok('learn: tapping a word shows its meaning and offers to save it', /Sholüm/.test(await learnFrame.locator('.word-pop').textContent()) && /^Hello!$/.test(await learnFrame.locator('.word-pop .g').textContent()) && (await learnFrame.getByText('+ Save word').count()) === 1);
   await learnFrame.getByText('+ Save word').click();
   ok('learn: saved word counted on My Words', (await learnFrame.locator('#wbadge').textContent()) === '1');
   await learnFrame.locator('nav button[data-v="words"]').click();
